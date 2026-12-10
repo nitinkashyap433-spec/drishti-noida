@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drishti air pilot portal</title>
+<meta name="claude:search" content="A duty console for an AI air-quality pilot in Noida. Officers switch between a smog forecast with its backtest, a wind-based source finder over a map of consented industries, an alert desk replaying a past smog episode, data quality checks and a public advisory view. Light, quiet app layout with a sidebar, one main chart per view and the CPCB air quality scale as the only colour.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+<style>
+/* Apple HIG look: SF system font (Inter fallback), grouped background, white rounded cards,
+   systemBlue accent, iOS segmented controls, switches and sliders, smooth Health/Stocks-style charts,
+   Apple Weather-style AQI gradient bar as the signature */
+:root{color-scheme:light;--bg:#f2f2f7;--card:#ffffff;--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.08);--ink:#000;--ink2:rgba(60,60,67,.85);--mut:rgba(60,60,67,.6);--line:rgba(60,60,67,.18);
+--acc:#007aff;--acc-soft:rgba(0,122,255,.14);--neg:#ff3b30;--pos:#34c759;--c1:#34c759;--c2:#a4d13c;--c3:#ffcc00;--c4:#ff9500;--c5:#ff3b30;--c6:#a2192b;--ease:cubic-bezier(.25,.1,.25,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+.mono,.num{font-variant-numeric:tabular-nums}
+.num{white-space:nowrap}
+h1,h2,h3{margin:0}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100%}
+aside{background:rgba(246,246,248,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-right:.5px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 10px;font-weight:600;font-size:17px;letter-spacing:-.02em}
+.logo .mk{width:28px;height:28px;border-radius:7px;background:linear-gradient(180deg,#2b8cff,#0062e0);display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.navg{display:flex;flex-direction:column;gap:2px}
+.lbl{font-size:11px;font-weight:600;color:var(--mut);padding:0 10px 6px}
+.navg a{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:14px;transition:background-color .15s var(--ease)}
+.navg a:hover{background:var(--fill2)}
+.navg a[aria-current]{background:var(--acc);color:#fff}
+.navg a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(0,122,255,.45);outline-offset:1px}
+.ic{width:18px;height:18px;flex:none;stroke:var(--acc);fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.navg a[aria-current] .ic{stroke:#fff}
+.st{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:10px;height:30px;padding:0 10px;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.meta{margin-top:auto;font-size:11px;color:var(--mut);padding:0 10px;line-height:1.6}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}aside{position:sticky;top:0;z-index:5;height:auto;border-right:0;border-bottom:.5px solid var(--line);padding:10px 12px;gap:8px}.navg{flex-direction:row;overflow-x:auto}.navg a{flex:none}.stations,.meta,.lbl,.logo{display:none}}
+</style>
+<div class="app">
+<aside>
+ <div class="logo"><span class="mk"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 6.5-7.5 10-7.5S19 7 22 12c-3 5-6.5 7.5-10 7.5S5 17 2 12z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg></span>Drishti</div>
+ <div><div class="lbl">Pilot</div><nav class="navg" id="nav">
+  <a href="#forecast"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-6"/></svg>Smog forecast</a>
+  <a href="#sources"><svg class="ic" viewBox="0 0 24 24"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></svg>Sources</a>
+  <a href="#alerts"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alert desk</a>
+  <a href="#quality"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>Data checks</a>
+  <a href="#public"><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Public view</a>
+ </nav></div>
+ <div class="stations"><div class="lbl">Stations · 30-day PM2.5</div><div id="stlist"></div></div>
+ <div class="meta" id="meta"></div>
+</aside>
+
+<main>
+<style>
+.ph{display:flex;align-items:center;gap:8px;height:52px;padding:0 32px;background:rgba(242,242,247,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line);position:sticky;top:0;z-index:4;font-size:13px}
+.ph .crumb{color:var(--mut)}
+.ph .sp{margin-left:auto;color:var(--mut)}
+.page{padding:24px 32px 48px;max-width:1440px}
+.view{display:none}.view.on{display:block;animation:in .35s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;margin-bottom:20px}
+.head h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.025em}
+.head p{margin:6px 0 0;color:var(--mut);max-width:62ch;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;align-items:center}
+select{appearance:none;-webkit-appearance:none;height:32px;border:0;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23007aff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;border-radius:8px;padding:0 32px 0 12px;font-size:14px;box-shadow:0 0 0 .5px var(--line),0 1px 2px rgba(0,0,0,.04);cursor:pointer}
+.seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;gap:0}
+.seg button{height:28px;border:0;background:none;border-radius:7px;padding:0 14px;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;transition:background-color .2s var(--ease),box-shadow .2s var(--ease)}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04),0 0 0 .5px rgba(0,0,0,.04)}
+.row{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 340px}
+.row+.row,.stats+.row,.row+.stats{margin-top:16px}
+@media(max-width:1100px){.row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.page{padding:16px 16px 40px}.ph{padding:0 16px}.head h1{font-size:28px}}
+.card{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 0 0 .5px rgba(0,0,0,.03)}
+.card h2{font-size:17px;font-weight:600;letter-spacing:-.015em;margin-bottom:2px}
+.sub{font-size:13px;color:var(--mut);margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.stat .l{font-size:13px;font-weight:600;color:var(--acc)}
+.stat .v{font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:15px;font-weight:500;color:var(--mut);margin-left:3px;letter-spacing:0}
+.stat .c{font-size:13px;color:var(--mut)}
+.fig{position:relative}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:11px -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;fill:rgba(60,60,67,.6);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut);margin-top:12px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:10px 8px;border-bottom:.5px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;font-size:12px;color:var(--mut)}
+td.r,th.r{text-align:right}
+tbody tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mut)}
+.scale{display:inline-block;width:110px;height:6px;border-radius:3px;position:relative;vertical-align:middle;background:linear-gradient(90deg,var(--c1),var(--c2) 22%,var(--c3) 40%,var(--c4) 58%,var(--c5) 76%,var(--c6))}
+.scale span{display:none}
+.scale b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.3)}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p,30%),rgba(120,120,128,.2) var(--p,30%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.04)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(120,120,128,.2)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
+.sw{position:relative;display:inline-block;width:51px;height:31px;flex:none}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:0;border-radius:16px;background:rgba(120,120,128,.16);transition:background-color .2s var(--ease);pointer-events:none}
+.sw span::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .2s var(--ease)}
+.sw input:checked+span{background:var(--pos)}
+.sw input:checked+span::after{transform:translateX(20px)}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-top:.5px solid var(--line);margin-top:8px;font-size:15px}
+.bad{color:var(--neg);font-weight:500}
+ol,ul{color:var(--ink2)}
+</style>
+<div class="ph"><span class="crumb">UPPCB · Noida pilot</span><span>/</span><span id="crumb">Smog forecast</span><span class="sp mono" id="fresh"></span></div>
+<div class="page">
+
+<!-- FORECAST -->
+<section class="view" id="v-forecast">
+ <div class="head"><div><h1>Smog forecast</h1><p>Next-day PM2.5 at each CPCB station. Trained on 2019–2023, tested on 2024 to December 2026, data the model never saw.</p></div>
+  <div class="ctl"><select id="fc-st" aria-label="Station"></select><div class="seg" id="fc-win" role="group" aria-label="Period"><button data-w="w25">Winter 25–26</button><button data-w="w24">Winter 24–25</button><button data-w="all">All test</button></div></div></div>
+ <div class="stats" id="fc-stats"></div>
+ <div class="row">
+  <div class="card"><h2>Measured vs forecast, 1 day ahead</h2><p class="sub" id="fc-sub"></p><div class="fig" id="fc-fig" style="height:390px"><svg></svg></div>
+   <div class="leg"><span><i style="background:#1c1c1e;height:3px;border-radius:2px"></i>Measured</span><span><i style="background:var(--acc);height:3px;border-radius:2px"></i>Forecast</span><span><i style="background:var(--acc-soft)"></i>80% range</span><span><i style="background:rgba(60,60,67,.3);height:3px;border-radius:2px"></i>Copy yesterday</span></div></div>
+  <div class="card"><h2>Against the simple baseline</h2><p class="sub">All 4 stations, test period</p>
+   <div class="seg" id="fc-h" role="group" aria-label="Horizon" style="margin-bottom:12px"><button data-h="H1">1 day</button><button data-h="H2">2 days</button></div>
+   <div class="scroll"><table id="fc-tab"></table></div>
+   <p class="note">Episode start: a day that turns Very Poor after a day below 120. The weather row uses next-day measured weather as a stand-in for an IMD forecast, so it is an upper bound.</p></div>
+ </div>
+ <div class="row">
+  <div class="card"><h2>Severe-day alarm</h2><p class="sub">Chance that tomorrow averages above 250 µg/m³. Move the cut-off to see the trade-off on 2024–26 test days</p>
+   <div style="display:flex;justify-content:space-between;font-size:15px;margin-top:4px"><label for="cut">Alert when chance is at least</label><span class="num" id="cutv" style="color:var(--acc);font-weight:600"></span></div><input id="cut" type="range" min="0.05" max="0.9" step="0.01">
+   <div class="lrow"><span>Also alert when today is already Severe</span><label class="sw"><input type="checkbox" id="hyb" checked aria-label="Also alert when today is already Severe"><span></span></label></div>
+   <div class="stats" id="sev-k" style="margin-top:12px"></div></div>
+  <div class="card"><h2>Reading the result</h2><p style="margin:0 0 8px;color:var(--ink2)">On ordinary winter days the model is only a little better than copying yesterday.</p><p style="margin:0 0 8px;color:var(--ink2)">Its value is at turning points, when air is about to tip into Very Poor or Severe. That is where copying yesterday is always late.</p><p style="margin:0;color:var(--ink2)">For Severe days both rules run together. Officers check each alert before acting.</p></div>
+ </div>
+</section>
+
+<!-- SOURCES -->
+<section class="view" id="v-sources">
+ <div class="head"><div><h1>Where the extra pollution comes from</h1><p id="src-p"></p></div><div class="ctl"><select id="src-st" aria-label="Station"></select></div></div>
+ <div class="row">
+  <div class="card"><h2>Consented units and stations</h2><p class="sub">UPPCB OCMMS register, Noida and Greater Noida ROs, placed at sector centres</p><div class="fig" id="map" style="height:460px"><svg></svg></div>
+   <div class="leg"><span><i style="background:var(--c5);border-radius:50%"></i>Red category</span><span><i style="background:var(--c4);border-radius:50%"></i>Orange category</span><span><i style="background:#c7c7cc;border-radius:50%"></i>Other</span><span><i style="background:var(--acc)"></i>Station</span><span>* approximate position</span></div></div>
+  <div class="card"><h2>Extra PM2.5 by wind direction</h2><p class="sub">Winter hours since 2022, station minus city average</p><div class="fig" id="rose" style="height:240px"><svg></svg></div><div id="upw"></div></div>
+ </div>
+</section>
+
+<!-- ALERTS -->
+<section class="view" id="v-alerts">
+ <div class="head"><div><h1>Alert desk · November 2025 replay</h1><p>Real station data and model outputs, day by day. Dust Portal and camera checks are shown as they would work, with simulated data.</p></div></div>
+ <div class="card"><h2>Worst station daily average</h2><p class="sub">Red bars are Severe days. Blue dots mark a Severe alert issued the evening before</p><div class="fig" id="tl" style="height:160px"><svg></svg></div><input id="day" type="range" min="0" step="1" aria-label="Day"></div>
+ <div class="row" style="margin-top:16px"><div id="cards"></div>
+  <div class="card"><h2>Routing</h2><p class="sub">Drishti raises and routes. Enforcement stays with the department</p><div class="scroll"><table>
+   <thead><tr><th>Alert</th><th>Goes to</th><th class="r">Within</th></tr></thead><tbody>
+   <tr><td>Severe likely tomorrow</td><td>DM Gautam Buddh Nagar (GRAP), Noida Authority, Traffic Police, public</td><td class="r num">by 20:00</td></tr>
+   <tr><td>Calm-evening spike</td><td>Noida Authority night patrol, Dust Portal sites within 2 km</td><td class="r num">2 h</td></tr>
+   <tr><td>Windy spike, industry upwind</td><td>UPPCB RO inspection list</td><td class="r num">24 h</td></tr>
+   <tr><td>Sensor fault</td><td>Station maintenance vendor</td><td class="r num">48 h</td></tr></tbody></table></div>
+   <p class="note">Each alert closes with a geotagged photo or camera snapshot and an officer's note.</p></div></div>
+</section>
+
+<!-- QUALITY -->
+<section class="view" id="v-quality">
+ <div class="head"><div><h1>Data checks</h1><p>Automatic checks on every hourly reading from the 8 CPCB stations in Noida, run before any number reaches an officer.</p></div></div>
+ <div class="card scroll"><table id="dq"></table></div>
+ <div class="row" style="margin-top:16px"><div class="card"><h2>What the checks found</h2><ul id="dq-find" style="margin:8px 0 0;padding-left:18px;color:var(--ink2)"></ul></div>
+  <div class="card"><h2>Checks</h2><ul style="margin:8px 0 0;padding-left:18px;color:var(--ink2)"><li>Missing hours and longest gap</li><li>Same value for 4+ hours</li><li>Spikes over 3× the 24-hour median</li><li>PM2.5 above PM10</li><li>Missing wind data</li></ul></div></div>
+</section>
+
+<!-- PUBLIC -->
+<section class="view" id="v-public">
+ <div class="head"><div><h1>Public advisory</h1><p>What a resident sees. A range and a confidence, in Hindi and English.</p></div><div class="ctl"><select id="pub-d" aria-label="Day"></select><select id="pub-st" aria-label="Station"></select></div></div>
+ <div class="row"><div class="card" id="pub"></div>
+  <div class="card"><h2>Uncertainty, said plainly</h2><p style="color:var(--ink2);margin:8px 0">We never publish one number as if it were certain. We show the likely range and how sure we are.</p><p style="color:var(--ink2);margin:0 0 8px">New low-cost sensor readings stay marked indicative until checked against a reference station.</p><div id="bands"></div></div></div>
+</section>
+
+<p class="note" style="margin-top:32px">Data: CPCB CAAQMS hourly data, Noida stations 2019 to December 2026; UPPCB OCMMS consent register; OpenStreetMap sector locations. Team Drishti, Sanrakshan'26.</p>
+</div>
+</main>
+</div>
+
+<script>
+{
+const D=/*BUNDLE*/null;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=x=>Math.round(x*100)+'%';
+const CATS=[[30,'Good','var(--c1)'],[60,'Satisfactory','var(--c2)'],[90,'Moderate','var(--c3)'],[120,'Poor','var(--c4)'],[250,'Very Poor','var(--c5)'],[1e9,'Severe','var(--c6)']];
+const cat=v=>v==null?['–','var(--mut)']:(CATS.find(c=>v<=c[0])||CATS[5]).slice(1);
+const scale=v=>{const edges=[0,30,60,90,120,250,400];let k=CATS.findIndex(c=>v<=c[0]);if(k<0)k=5;const f=Math.min(1,(v-edges[k])/(edges[k+1]-edges[k]));return `<span class="scale" aria-hidden="true">${'<span></span>'.repeat(6)}<b style="left:calc(${((k+f)/6*100).toFixed(1)}% - 1px)"></b></span>`};
+const core=['Sector-1','Sector-116','Sector-125','Sector-62'];
+const m=D.metrics;
+const nm=s=>s.replace('Sector-','Sector ');
+const smooth=pts=>{if(!pts.length)return'';let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;const t=.18;d+=`C${(p1[0]+(p2[0]-p0[0])*t).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])*t).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])*t).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])*t).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}return d};
+const segs=(idx,a,x,y)=>{const out=[];let cur=[];idx.forEach((i,k)=>{const v=a[i];if(v==null){if(cur.length)out.push(cur);cur=[];return}cur.push([x(k),y(v)])});if(cur.length)out.push(cur);return out};
+
+// sidebar stations
+$('#stlist').innerHTML=Object.keys(D.stations).sort((a,b)=>+a.split('-')[1]-+b.split('-')[1]).map(s=>{const v=D.latest[s];return `<div class="st"><span class="dot" style="background:${cat(v)[1]}"></span><span>${nm(s)}</span><span class="num" style="font-size:12px;color:var(--mut)">${v??'–'}</span></div>`}).join('');
+$('#meta').innerHTML=`<div class="mono">${D.units_total.toLocaleString('en-IN')} consented units</div><div class="mono">${m.H1.n.toLocaleString('en-IN')} test station-days</div>`;
+$('#fresh').textContent='data to '+D.data_end.slice(0,10);
+
+const views={forecast:'Smog forecast',sources:'Sources',alerts:'Alert desk',quality:'Data checks',public:'Public view'};const drawers={};
+function show(){const h=(location.hash||'#forecast').slice(1);const v=views[h]?h:'forecast';
+ Object.keys(views).forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+ $('#crumb').textContent=views[v];(drawers[v]||[]).forEach(f=>f());}
+addEventListener('hashchange',show);
+const segSet=(el,attr,val)=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val));
+
+// ---- forecast
+const fst=$('#fc-st');fst.innerHTML=core.map(s=>`<option value="${s}">${nm(s)}</option>`).join('');fst.value='Sector-116';
+let win='w25',hz='H1';
+const stat=(l,v,c)=>`<div class="card stat"><div class="l">${l}</div><div class="v">${String(v).replace(/ (µg\/m³)$/,'<small>$1</small>').replace(/%$/,'<small>%</small>')}</div><div class="c">${c}</div></div>`;
+$('#fc-stats').innerHTML=stat('Episode starts caught, 2 days ahead',pct(m.H2.ai_wx.onset),`copy yesterday: 0% · ${m.H2.onsets} starts`)+stat('Episode starts caught, 1 day ahead',pct(m.H1.ai_wx.onset),`station data only: ${pct(m.H1.ai.onset)}`)+stat('Average error, 1 day ahead',m.H1.ai_wx.mae+' µg/m³',`copy yesterday: ${m.H1.persist.mae}`)+stat('Range held the true value',pct(m.band80.H1),'target 80%');
+function drawFc(){
+ const s=$('#fc-fig svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const S=D.series[fst.value];let i0=0,i1=S.dates.length;const rng={w25:['2025-10-01','2026-02-28'],w24:['2024-10-01','2025-02-28']}[win];
+ if(rng){i0=S.dates.findIndex(d=>d>=rng[0]);i1=S.dates.findIndex(d=>d>rng[1]);if(i1<0)i1=S.dates.length}
+ const idx=[];for(let i=i0;i<i1;i++)idx.push(i);
+ $('#fc-sub').textContent=`${nm(fst.value)} · ${S.dates[i0]} to ${S.dates[i1-1]}`;
+ const ml=8,mr=44,mt=12,mb=26,pw=W-ml-mr,ph=H-mt-mb;
+ const vals=idx.flatMap(i=>[S.pm[i],S.hi[i]]).filter(v=>v!=null);const ym=Math.max(300,Math.ceil(Math.max(...vals)/100)*100);
+ const x=k=>ml+pw*(k/(idx.length-1||1)),y=v=>mt+ph*(1-v/ym);
+ let o='<defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#007aff" stop-opacity=".22"/><stop offset="1" stop-color="#007aff" stop-opacity=".04"/></linearGradient></defs>';
+ for(let v=0;v<=ym;v+=100)o+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(60,60,67,.12)" ${v?'stroke-dasharray="2 3"':''}/><text x="${W-mr+8}" y="${y(v)+4}">${v}</text>`;
+ [[120,'var(--c5)','Very Poor'],[250,'var(--c6)','Severe']].forEach(([v,c,tx])=>o+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-opacity=".55" stroke-width="1"/>${W<520?'':`<text x="${ml+4}" y="${y(v)-5}" style="fill:${c};font-weight:600">${tx}</text>`}`);
+ let last='';idx.forEach((i,k)=>{const mo=S.dates[i].slice(0,7);if(mo!==last&&+S.dates[i].slice(8)<=3){last=mo;o+=`<text x="${x(k)}" y="${H-6}" text-anchor="middle">${new Date(S.dates[i]+'T00:00').toLocaleString('en',{month:'short'})}</text>`}});
+ const pts=[];idx.forEach((i,k)=>{if(S.lo[i]!=null&&S.hi[i]!=null)pts.push([x(k),y(S.hi[i]),y(S.lo[i])])});
+ if(pts.length){const top=smooth(pts.map(p=>[p[0],p[1]])),bot=smooth(pts.slice().reverse().map(p=>[p[0],p[2]]));o+=`<path d="${top}L${bot.slice(1)}Z" fill="url(#gA)"/>`;}
+ segs(idx,S.persist,x,y).forEach(sg=>o+=`<path d="${smooth(sg)}" fill="none" stroke="rgba(60,60,67,.3)" stroke-width="1.25" stroke-dasharray="3 3"/>`);
+ segs(idx,S.pm,x,y).forEach(sg=>o+=`<path d="${smooth(sg)}" fill="none" stroke="#1c1c1e" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>`);
+ segs(idx,S.wx,x,y).forEach(sg=>o+=`<path d="${smooth(sg)}" fill="none" stroke="#007aff" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`);
+ s.innerHTML=o;}
+function drawTab(){const M=m[hz],r=(k,l)=>`<tr><td>${l}</td><td class="r num">${M[k].mae}</td><td class="r num">${pct(M[k].hit)}</td><td class="r num">${pct(M[k].fa)}</td><td class="r num" style="color:${k==='ai_wx'?'var(--acc)':'inherit'}">${pct(M[k].onset)}</td></tr>`;
+ $('#fc-tab').innerHTML=`<thead><tr><th>Method</th><th class="r">Error</th><th class="r">Very Poor caught</th><th class="r">False</th><th class="r">Starts caught</th></tr></thead><tbody>${r('persist','Copy yesterday')}${r('ai','Model, station data')}${r('ai_wx','Model + weather')}</tbody>`;}
+function drawSev(){const P=D.prob250,c=+$('#cut').value,hyb=$('#hyb').checked;$('#cutv').textContent=Math.round(c*100)+'%';const ce=$('#cut');ce.style.setProperty('--p',((c-ce.min)/(ce.max-ce.min)*100)+'%');
+ let tp=0,fp=0,ev=0,ptp=0,pfp=0;P.p.forEach((p,i)=>{const a=p>=c||(hyb&&P.prev[i]);const yv=P.y[i];ev+=yv;if(a&&yv)tp++;if(a&&!yv)fp++;if(P.prev[i]&&yv)ptp++;if(P.prev[i]&&!yv)pfp++});
+ $('#sev-k').innerHTML=stat('Severe days caught',pct(tp/ev),`copy yesterday: ${pct(ptp/ev)}`)+stat('Alerts that were false',pct(fp/Math.max(tp+fp,1)),`copy yesterday: ${pct(pfp/Math.max(ptp+pfp,1))}`)+stat('Alerts raised',tp+fp,`${ev} Severe station-days`);}
+$('#cut').value=D.prob250.cut;$('#cut').addEventListener('input',drawSev);$('#hyb').addEventListener('change',drawSev);fst.addEventListener('change',drawFc);
+$('#fc-win').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;win=b.dataset.w;segSet($('#fc-win'),'w',win);drawFc()});
+$('#fc-h').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hz=b.dataset.h;segSet($('#fc-h'),'h',hz);drawTab()});
+segSet($('#fc-win'),'w',win);segSet($('#fc-h'),'h',hz);
+drawers.forecast=[drawFc,drawTab,drawSev];const roF=new ResizeObserver(drawFc);roF.observe($('#fc-fig'));
+
+// ---- sources
+const sst=$('#src-st');sst.innerHTML=core.map(s=>`<option value="${s}">${nm(s)}</option>`).join('');sst.value='Sector-116';const ST=D.stations;
+function proj(W,H){const la0=28.40,la1=28.66,lo0=77.28,lo1=77.60,k=Math.cos(28.55*Math.PI/180);const sc=Math.min((W-24)/((lo1-lo0)*k),(H-24)/(la1-la0));const ox=(W-(lo1-lo0)*k*sc)/2,oy=(H-(la1-la0)*sc)/2;return (la,lo)=>[ox+(lo-lo0)*k*sc,oy+(la1-la)*sc];}
+function drawMap(){const s=$('#map svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const P=proj(W,H),st=sst.value;let o='';
+ const up=(D.upwind[st]||[])[0];const [sx,sy]=P(ST[st].lat,ST[st].lon);
+ if(up){const R=Math.abs(P(ST[st].lat+6/111,ST[st].lon)[1]-sy);const a0=(up.deg-30-90)*Math.PI/180,a1=(up.deg+30-90)*Math.PI/180;
+  o+=`<path d="M${sx} ${sy}L${sx+R*Math.cos(a0)} ${sy+R*Math.sin(a0)}A${R} ${R} 0 0 1 ${sx+R*Math.cos(a1)} ${sy+R*Math.sin(a1)}Z" fill="var(--acc-soft)" stroke="none"/>`;}
+ const A=D.areas.filter(a=>a.lat>28.38&&a.lat<28.67&&a.lon>77.27&&a.lon<77.62).sort((a,b)=>b.n-a.n);
+ A.forEach(a=>{const [x,y]=P(a.lat,a.lon);const r=Math.max(2,Math.sqrt(a.n)*0.9);const col=a.red>=3?'#ff3b30':(a.red+a.orange)>=3?'#ff9500':'#c7c7cc';
+  o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity=".35" stroke="#fff" stroke-width="1"><title>${esc(a.area)}: ${a.n} units, ${a.red} Red, ${a.orange} Orange</title></circle>`});
+ Object.entries(ST).forEach(([n,v])=>{const [x,y]=P(v.lat,v.lon);const on=n===st;o+=`<circle cx="${x}" cy="${y}" r="${on?7:5}" fill="${on?'#007aff':'#fff'}" stroke="#007aff" stroke-width="2" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))"/><text x="${x+9}" y="${y+4}" style="fill:${on?'var(--ink)':'var(--mut)'}">${n.replace('Sector-','S')}${v.loc==='approx'?'*':''}</text>`});
+ [['Ghaziabad ↑',28.652,77.40],['Delhi ←',28.60,77.30],['Greater Noida',28.465,77.53]].forEach(([t,la,lo])=>{const [x,y]=P(la,lo);o+=`<text x="${x}" y="${y}" text-anchor="middle" style="fill:var(--ink2)">${t}</text>`});
+ s.innerHTML=o;}
+function drawRose(){const s=$('#rose svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const st=sst.value,R=D.attrib[st].rose;
+ const cx=W/2,cy=H/2,r0=14,rm=Math.min(W,H)/2-20,mx=Math.max(20,...R.map(d=>Math.abs(d.excess||0)));let o='';
+ [.5,1].forEach(f=>o+=`<circle cx="${cx}" cy="${cy}" r="${r0+(rm-r0)*f}" fill="none" stroke="rgba(22,24,29,.08)"/>`);
+ const top=Math.max(...R.map(d=>d.excess||-1e9));
+ R.forEach(d=>{if(d.excess==null)return;const a=(d.deg-90)*Math.PI/180,w=Math.PI/16*.8,len=r0+(rm-r0)*Math.abs(d.excess)/mx;const col=d.excess===top&&top>0?'#007aff':d.excess>0?'rgba(0,122,255,.45)':'#e5e5ea';
+  const p=(g,rr)=>`${(cx+rr*Math.cos(g)).toFixed(1)} ${(cy+rr*Math.sin(g)).toFixed(1)}`;o+=`<path d="M${p(a-w,r0)}L${p(a-w,len)}A${len} ${len} 0 0 1 ${p(a+w,len)}L${p(a+w,r0)}Z" fill="${col}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"><title>${d.dir}: ${d.excess>0?'+':''}${d.excess} µg/m³</title></path>`});
+ ['N','E','S','W'].forEach((t,i)=>{const a=(i*90-90)*Math.PI/180;o+=`<text x="${cx+(rm+11)*Math.cos(a)}" y="${cy+(rm+11)*Math.sin(a)+4}" text-anchor="middle">${t}</text>`});s.innerHTML=o;
+ $('#src-p').textContent={'Sector-116':'Sector 116 reads higher on east and north-east winds. Upwind lie the Ecotech III industrial belt and the Greater Noida West construction zone.','Sector-62':'Sector 62 reads up to 30 µg/m³ higher on north and north-west winds, from across the Ghaziabad border.','Sector-1':'Sector 1 reads slightly higher on south-east winds, from the Sector 4 and Sector 18 clusters.','Sector-125':'Sector 125 is cleaner than the city from every direction. Its spikes are local, on calm evenings.'}[st];
+ const U=D.upwind[st]||[];
+ $('#upw').innerHTML=U.length?`<table style="margin-top:8px"><thead><tr><th>Wind</th><th class="r">Extra</th><th class="r">Red</th><th class="r">Orange</th></tr></thead><tbody>${U.map(u=>`<tr><td>${u.dir}</td><td class="r num">+${u.excess.toFixed(1)}</td><td class="r num">${u.red}</td><td class="r num">${u.orange}</td></tr>`).join('')}</tbody></table><p class="note">Units within 6 km upwind. Main areas: ${esc(Object.keys(U[0].areas).join(', ')||'outside Noida register')}${U[1]&&Object.keys(U[1].areas).length?'; '+esc(Object.keys(U[1].areas).join(', ')):''}</p>`:'<p class="note">No direction stands out, so the source is close by. See the alert desk.</p>';}
+sst.addEventListener('change',()=>{drawMap();drawRose()});drawers.sources=[drawMap,drawRose];
+const roM=new ResizeObserver(()=>{drawMap();drawRose()});roM.observe($('#map'));roM.observe($('#rose'));
+
+// ---- alerts
+const RP=D.replay,days=RP.dates,dayEl=$('#day');dayEl.max=days.length-1;dayEl.value=6;
+const cmax=days.map((d,i)=>Math.max(...core.map(s=>RP.daily[s]?.[i]??0)));
+function drawTl(){const s=$('#tl svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const i=+dayEl.value;const ml=36,mr=4,mt=14,mb=20,pw=W-ml-mr,ph=H-mt-mb,ym=400,bw=pw/days.length;let o='';
+ [120,250].forEach(v=>{const y=mt+ph*(1-v/ym);o+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="${v==250?'var(--c6)':'var(--c5)'}" stroke-dasharray="2 3"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${v}</text>`});
+ days.forEach((d,k)=>{const v=cmax[k],y=mt+ph*(1-Math.min(v,ym)/ym);const sel=k===i;const bwid=Math.max(4,Math.min(14,bw-6));o+=`<rect x="${(ml+k*bw+(bw-bwid)/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bwid.toFixed(1)}" height="${(mt+ph-y).toFixed(1)}" rx="${bwid/2}" fill="${sel?'#007aff':v>250?'#ff3b30':'#d1d1d6'}" fill-opacity="${sel?1:v>250?.75:1}"/>`;
+  if(RP.events.some(e=>e.type==='forecast'&&e.for_date===d))o+=`<circle cx="${ml+k*bw+bw/2}" cy="${mt-6}" r="3" fill="#007aff"/>`;
+  if(k%(W<520?6:3)===0)o+=`<text x="${ml+k*bw+bw/2}" y="${H-4}" text-anchor="middle">${+d.slice(8)}</text>`});s.innerHTML=o;}
+function drawCards(){const i=+dayEl.value,d=days[i],nx=days[i+1];const fc=RP.events.filter(e=>e.type==='forecast'&&e.for_date===nx),hs=RP.events.filter(e=>e.type==='hotspot'&&e.start.slice(0,10)===d);
+ let o=`<div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center"><h2 style="margin:0;font-size:17px">${new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</h2><span class="pill">${scale(cmax[i])} worst station <span class="num" style="color:var(--ink)">${cmax[i]} µg/m³</span> ${cat(cmax[i])[0]}</span></div>`;
+ fc.forEach(e=>{const ok=e.outcome==='Severe confirmed';o+=`<div class="card" style="margin-bottom:16px"><span class="tag" style="background:rgba(0,122,255,.12);color:#007aff">Forecast alert</span> <span class="note">issued ${esc(e.issued)}</span><h2 style="margin:10px 0 6px;font-size:17px">Severe air likely on ${new Date(e.for_date+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</h2>
+  <p style="margin:0 0 8px;color:var(--ink2)">Chance of a Severe day <span class="num" style="color:var(--ink)">${e.reason==='model'?pct(e.prob):'already Severe today'}</span>. Sent to DM Gautam Buddh Nagar for GRAP steps, Noida Authority for sprinkling and a C&amp;D pause, Traffic Police, and the public channel.</p>
+  <p class="note" style="margin:0">Outcome: <span style="color:${ok?'var(--neg)':'var(--pos)'}">${ok?'Severe confirmed':'stayed below Severe'}</span>, worst station <span class="num">${e.actual_max} µg/m³</span></p></div>`});
+ hs.forEach(e=>{o+=`<div class="card" style="margin-bottom:16px"><span class="tag" style="background:rgba(255,59,48,.12);color:#ff3b30">Hotspot</span> <span class="note">${esc(e.start.slice(11,16))}, ${e.hours} hours</span><h2 style="margin:10px 0 6px;font-size:17px">${nm(e.station)} at <span class="num">${e.peak}</span> µg/m³, city average <span class="num">${e.city}</span></h2>
+  <p style="margin:0 0 8px;color:var(--ink2)">Wind ${esc(e.wind)}, so the source is likely within 2 km. Nearby: ${e.near_red} Red and ${e.near_orange} Orange units in ${esc(Object.keys(e.near_areas).join(', '))}.</p>
+  <ol style="margin:0;padding-left:18px;font-size:14px;color:var(--ink2)"><li>Noida Authority patrol checks open burning and uncovered C&amp;D material</li><li>Dust Portal camera snapshot of sites within 2 km, reviewed by the officer <span class="note">(simulated)</span></li><li>UPPCB RO adds nearby Red and Orange units to tomorrow's inspections</li><li>Closed with a geotagged photo and a note</li></ol></div>`});
+ if(!fc.length&&!hs.length)o+=`<div class="card note">No alerts for this day</div>`;$('#cards').innerHTML=o;}
+dayEl.addEventListener('input',()=>{dayEl.style.setProperty('--p',(dayEl.value/dayEl.max*100)+'%');drawTl();drawCards()});dayEl.style.setProperty('--p',(6/(days.length-1)*100)+'%');drawers.alerts=[drawTl,drawCards];const roT=new ResizeObserver(drawTl);roT.observe($('#tl'));
+
+// ---- quality
+function drawDq(){const bad=b=>b?' class="r num bad"':' class="r num"';
+ $('#dq').innerHTML=`<thead><tr><th>Station</th><th>From</th><th class="r">PM2.5 complete</th><th class="r">Longest gap</th><th class="r">Stuck h</th><th class="r">Spikes</th><th class="r">PM2.5 > PM10 h</th><th class="r">Wind complete</th></tr></thead><tbody>`+
+ D.dq.slice().sort((a,b)=>+a.station.split('-')[1]-+b.station.split('-')[1]).map(r=>`<tr><td>${nm(r.station)}</td><td class="num">${esc(r.start)}</td><td${bad(r.pm25_complete<.8)}>${pct(r.pm25_complete)}</td><td${bad(r.longest_gap_h>720)}>${r.longest_gap_h>48?Math.round(r.longest_gap_h/24)+' d':r.longest_gap_h+' h'}</td><td class="r num">${r.stuck_h}</td><td class="r num">${r.spikes}</td><td${bad(r.pm25_gt_pm10_h>200)}>${r.pm25_gt_pm10_h}</td><td${bad(r.wind_complete<.5)}>${pct(r.wind_complete)}</td></tr>`).join('')+'</tbody>';
+ const g=n=>D.dq.find(r=>r.station===n);
+ $('#dq-find').innerHTML=[`Sector 62 has no working wind sensor and reported more PM2.5 than PM10 on ${g('Sector-62').pm25_gt_pm10_h} hours, a sign of a calibration fault. Its readings are flagged before use.`,`Sectors 1 and 116 each had a gap of about ${Math.round(g('Sector-1').longest_gap_h/24)} days. The model skips gaps instead of guessing.`,`The new stations at Sectors 39, 110, 143 and 150 started in Oct–Nov 2026, with PM2.5 ${pct(g('Sector-39').pm25_complete)}–${pct(g('Sector-150').pm25_complete)} complete and little wind data. They need checking against a reference station before driving alerts.`].map(t=>`<li style="margin-bottom:8px">${t}</li>`).join('');}
+drawers.quality=[drawDq];
+
+// ---- public
+const pdl=$('#pub-d'),psl=$('#pub-st');pdl.innerHTML=RP.fc_dates.map(d=>`<option value="${d}">${+d.slice(8)} Nov 2025</option>`).join('');pdl.value='2025-11-08';psl.innerHTML=core.map(s=>`<option value="${s}">${nm(s)}</option>`).join('');psl.value='Sector-125';
+$('#bands').innerHTML=`<table style="margin-top:8px"><tbody>${CATS.map((c,k)=>`<tr><td><span class="dot" style="display:inline-block;background:${c[2]};margin-right:8px"></span>${c[1]}</td><td class="r num">${[0,31,61,91,121,251][k]}${k<5?'–'+c[0]:'+'}</td></tr>`).join('')}</tbody></table><p class="note">CPCB PM2.5 categories, 24-hour average, µg/m³</p>`;
+function drawPub(){const i=RP.fc_dates.indexOf(pdl.value),s=psl.value;const f=RP.fc[s]?.[i],lo=RP.fc_lo[s]?.[i],hi=RP.fc_hi[s]?.[i];
+ if(f==null){$('#pub').innerHTML='<p class="note">No forecast for this station on this day, because of a data gap.</p>';return}
+ const [c]=cat(f),[cl]=cat(lo),[ch]=cat(hi);const act=RP.daily[s]?.[RP.dates.indexOf(pdl.value)];
+ const hin={'Good':'अच्छी','Satisfactory':'संतोषजनक','Moderate':'मध्यम','Poor':'खराब','Very Poor':'बहुत खराब','Severe':'गंभीर'};const bad=f>120;
+ $('#pub').innerHTML=`<p class="note" style="margin:0">${nm(s)}, Noida · forecast for ${+pdl.value.slice(8)} November</p>
+ <div style="display:flex;align-items:baseline;gap:12px;margin:16px 0 8px"><span class="num" style="font-size:64px;font-weight:600;letter-spacing:-.03em;line-height:1">${Math.round(f)}</span><span class="note">µg/m³ · ${c}</span></div>
+ <div style="margin-bottom:16px">${scale(f).replace('class="scale"','class="scale" style="width:100%;height:8px"')}</div>
+ <p style="margin:0 0 4px">Likely between <span class="num">${Math.round(lo)}</span> and <span class="num">${Math.round(hi)}</span>. ${cl===ch?'Confident it will be '+c:'Could be '+cl+' to '+ch}</p>
+ <p class="note" style="margin:0 0 16px">8 in 10 days fall inside this range</p>
+ <p style="margin:0 0 8px" lang="hi">कल हवा ${hin[c]} रहेगी। ${bad?'सुबह की सैर और बाहर व्यायाम न करें। बच्चे और बुज़ुर्ग घर के अंदर रहें। कचरा या पत्ते न जलाएँ।':'सामान्य गतिविधियाँ ठीक हैं।'}</p>
+ <p style="margin:0 0 16px;color:var(--ink2)">${bad?'Avoid morning walks and outdoor exercise. Children and older people should stay indoors. Do not burn waste or leaves.':'Normal outdoor activity is fine.'}</p>
+ <p class="note" style="margin:0;border-top:1px solid var(--line);padding-top:12px">Replay check: measured average that day was <span class="num">${act??'–'} µg/m³</span>, ${cat(act)[0]}</p>`;}
+pdl.addEventListener('change',drawPub);psl.addEventListener('change',drawPub);drawers.public=[drawPub];
+
+if(!location.hash)history.replaceState(null,'','#forecast');show();
+}
+</script>
+</body>
+</html>
