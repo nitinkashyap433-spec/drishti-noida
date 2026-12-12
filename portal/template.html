@@ -45,6 +45,8 @@ aside{background:rgba(246,246,248,.86);backdrop-filter:saturate(180%) blur(20px)
 <aside>
  <div class="logo"><span class="mk"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 6.5-7.5 10-7.5S19 7 22 12c-3 5-6.5 7.5-10 7.5S5 17 2 12z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg></span>Drishti</div>
  <div><div class="lbl">Pilot</div><nav class="navg" id="nav">
+  <a href="#inspect"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Inspection list</a>
+  <a href="#camera"><svg class="ic" viewBox="0 0 24 24"><path d="M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97"/><path d="M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z"/><path d="M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15"/><path d="M2 21v-4"/><path d="M7 9h.01"/></svg>Camera check</a>
   <a href="#forecast"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-6"/></svg>Smog forecast</a>
   <a href="#sources"><svg class="ic" viewBox="0 0 24 24"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></svg>Sources</a>
   <a href="#alerts"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alert desk</a>
@@ -115,9 +117,49 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-top:.5px solid var(--line);margin-top:8px;font-size:15px}
 .bad{color:var(--neg);font-weight:500}
 ol,ul{color:var(--ink2)}
+.chip{display:inline-block;font-size:11.5px;line-height:1.5;padding:1px 8px;border-radius:999px;background:var(--fill2);color:var(--ink2);margin:2px 4px 2px 0}
+.chip.r{background:rgba(255,59,48,.12);color:#c4271d}.chip.o{background:rgba(255,149,0,.14);color:#a35f00}.chip.b{background:var(--acc-soft);color:#0058b8}
+.rk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--ink2);margin-top:6px}.flow b{font-weight:600;color:var(--ink)}.flow i{font-style:normal;color:var(--mut)}
+.camwrap{position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9}.camwrap img{width:100%;height:100%;object-fit:cover;display:block}
+.camtag{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff}
+.wide{grid-template-columns:minmax(0,1fr) 420px}
 </style>
 <div class="ph"><span class="crumb">UPPCB · Noida pilot</span><span>/</span><span id="crumb">Smog forecast</span><span class="sp mono" id="fresh"></span></div>
 <div class="page">
+
+<!-- INSPECT -->
+<section class="view" id="v-inspect">
+ <div class="head"><div><h1>Inspection list</h1><p>Where to send an inspector today, and why. Built from real CPCB station readings and the real UPPCB consent register. Pick a real hotspot from November to December 2026, when Noida had 8 working stations.</p></div>
+  <div class="ctl"><select id="ev" aria-label="Hotspot"></select></div></div>
+ <div class="stats" id="in-stats"></div>
+ <div class="row wide" style="margin-top:16px">
+  <div class="card"><h2 id="in-h2">Hotspot and nearby units</h2><p class="sub" id="in-sub"></p><div class="fig" id="in-map" style="height:470px"><svg></svg></div>
+   <div class="leg"><span><i style="background:#ff9500;border-radius:50%"></i>Hotspot station</span><span><i style="background:var(--acc)"></i>Other stations</span><span><i style="background:#ff3b30;border-radius:50%"></i>Ranked units</span><span><i style="background:#c7c7cc;border-radius:50%"></i>Other Red and Orange units</span></div></div>
+  <div class="card"><h2>Readings around the hotspot</h2><p class="sub">PM2.5 µg/m³ each hour: the hotspot station against the middle of the other stations</p><div class="fig" id="in-tr" style="height:180px"><svg></svg></div>
+   <h2 style="margin-top:18px">What happens next</h2><div class="flow" id="in-flow"></div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h2>Ranked list for the inspector</h2><p class="sub">Score = category + consent status + position against the wind + type of unit. Names are partly hidden in this public demo. UPPCB's version shows full names, stack monitor readings and camera links.</p><div class="scroll"><table id="in-tab"></table></div>
+  <p class="note">Consent status is read from the public register. A unit shown as expired may have renewed through another route, so the officer checks before acting.</p></div>
+</section>
+
+<!-- CAMERA -->
+<section class="view" id="v-camera">
+ <div class="head"><div><h1>Camera check</h1><p>A public vision model (CLIPSeg) marks smoke in each frame, says whether it is dark or white, and rates how dark it is on the Ringelmann scale (0 clear, 5 black). Here it runs on stock video from Pexels. In the pilot it scans the stack, fuel-point and site cameras that CPCB, CAQM and the Dust Portal already require.</p></div>
+  <div class="ctl"><div class="seg" id="cam-clip" role="group" aria-label="Clip"><button data-c="plant">Factory view</button><button data-c="stack">Chimney close-up</button></div></div></div>
+ <div class="row wide">
+  <div class="card"><div class="camwrap"><img id="cam-img" alt="Video frame with smoke marked by the model"><span class="camtag" id="cam-tag"></span></div>
+   <input id="cam-t" type="range" min="0" step="1" aria-label="Second"><div class="fig" id="cam-ch" style="height:150px"><svg></svg></div>
+   <div class="leg"><span><i style="background:#8e8e93"></i>Share of view covered by smoke</span><span><i style="background:#ff3b30"></i>Darkness of dark smoke (opacity)</span></div></div>
+  <div class="card"><h2>What the officer sees</h2><div id="cam-v"></div>
+   <h2 style="margin-top:18px">Why these cameras exist</h2><div class="scroll"><table><tbody>
+   <tr><td><b>CPCB, Oct 2025</b></td><td>Stack monitors and pan-tilt-zoom cameras on boilers and furnaces of food, textile and metal units in NCR</td></tr>
+   <tr><td><b>CPCB, Mar 2026</b></td><td>Red-category air-polluting units in NCR move to CPCB's new portal, which takes camera feeds</td></tr>
+   <tr><td><b>CAQM Direction 98</b></td><td>Cameras at fuel-feeding points, stacks and sampling points. Live stream with night view, due 30 Nov 2026</td></tr>
+   <tr><td><b>Dust Portal</b></td><td>Cameras at registered construction sites</td></tr></tbody></table></div>
+   <p class="note">The camera shows visible smoke, not mg/Nm³. It cannot tell steam from dust in a white plume, and night video is phase 2 work. No action rests on a camera alone.</p></div>
+ </div>
+</section>
 
 <!-- FORECAST -->
 <section class="view" id="v-forecast">
@@ -145,7 +187,7 @@ ol,ul{color:var(--ink2)}
 <section class="view" id="v-sources">
  <div class="head"><div><h1>Where the extra pollution comes from</h1><p id="src-p"></p></div><div class="ctl"><select id="src-st" aria-label="Station"></select></div></div>
  <div class="row">
-  <div class="card"><h2>Consented units and stations</h2><p class="sub">UPPCB OCMMS register, Noida and Greater Noida ROs, placed at sector centres</p><div class="fig" id="map" style="height:460px"><svg></svg></div>
+  <div class="card"><h2>Consented units and stations</h2><p class="sub">UPPCB OCMMS register, placed at sector centres, inside the Noida boundary</p><div class="fig" id="map" style="height:460px"><svg></svg></div>
    <div class="leg"><span><i style="background:var(--c5);border-radius:50%"></i>Red category</span><span><i style="background:var(--c4);border-radius:50%"></i>Orange category</span><span><i style="background:#c7c7cc;border-radius:50%"></i>Other</span><span><i style="background:var(--acc)"></i>Station</span><span>* approximate position</span></div></div>
   <div class="card"><h2>Extra PM2.5 by wind direction</h2><p class="sub">Winter hours since 2022, station minus city average</p><div class="fig" id="rose" style="height:240px"><svg></svg></div><div id="upw"></div></div>
  </div>
@@ -204,8 +246,8 @@ $('#stlist').innerHTML=Object.keys(D.stations).sort((a,b)=>+a.split('-')[1]-+b.s
 $('#meta').innerHTML=`<div class="mono">${D.units_total.toLocaleString('en-IN')} consented units</div><div class="mono">${m.H1.n.toLocaleString('en-IN')} test station-days</div>`;
 $('#fresh').textContent='data to '+D.data_end.slice(0,10);
 
-const views={forecast:'Smog forecast',sources:'Sources',alerts:'Alert desk',quality:'Data checks',public:'Public view'};const drawers={};
-function show(){const h=(location.hash||'#forecast').slice(1);const v=views[h]?h:'forecast';
+const views={inspect:'Inspection list',camera:'Camera check',forecast:'Smog forecast',sources:'Sources',alerts:'Alert desk',quality:'Data checks',public:'Public view'};const drawers={};
+function show(){const h=(location.hash||'#inspect').slice(1);const v=views[h]?h:'inspect';
  Object.keys(views).forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
  $('#crumb').textContent=views[v];(drawers[v]||[]).forEach(f=>f());}
@@ -249,11 +291,15 @@ drawers.forecast=[drawFc,drawTab,drawSev];const roF=new ResizeObserver(drawFc);r
 
 // ---- sources
 const sst=$('#src-st');sst.innerHTML=core.map(s=>`<option value="${s}">${nm(s)}</option>`).join('');sst.value='Sector-116';const ST=D.stations;
-function proj(W,H){const la0=28.40,la1=28.66,lo0=77.28,lo1=77.60,k=Math.cos(28.55*Math.PI/180);const sc=Math.min((W-24)/((lo1-lo0)*k),(H-24)/(la1-la0));const ox=(W-(lo1-lo0)*k*sc)/2,oy=(H-(la1-la0)*sc)/2;return (la,lo)=>[ox+(lo-lo0)*k*sc,oy+(la1-la)*sc];}
-function drawMap(){const s=$('#map svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const P=proj(W,H),st=sst.value;let o='';
+function proj(W,H){const la0=28.39,la1=28.66,lo0=77.28,lo1=77.56,k=Math.cos(28.55*Math.PI/180);const sc=Math.min((W-24)/((lo1-lo0)*k),(H-24)/(la1-la0));const ox=(W-(lo1-lo0)*k*sc)/2,oy=(H-(la1-la0)*sc)/2;return (la,lo)=>[ox+(lo-lo0)*k*sc,oy+(la1-la)*sc];}
+const outlineSvg=(P)=>{let o='';(D.geo.river||[]).forEach(r=>{o+=`<path d="M${r.map(([lo,la])=>P(la,lo).map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="#dce8f5" stroke="none"/>`});
+ o+=`<path d="M${D.geo.outline.map(([lo,la])=>P(la,lo).map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="#f4f7fb" stroke="#1b4f9c" stroke-width="1.5"/>`;return o};
+const arrowDefs='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff3b30"/></marker></defs>';
+function drawMap(){const s=$('#map svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const P=proj(W,H),st=sst.value;let o=arrowDefs+outlineSvg(P);
  const up=(D.upwind[st]||[])[0];const [sx,sy]=P(ST[st].lat,ST[st].lon);
  if(up){const R=Math.abs(P(ST[st].lat+6/111,ST[st].lon)[1]-sy);const a0=(up.deg-30-90)*Math.PI/180,a1=(up.deg+30-90)*Math.PI/180;
-  o+=`<path d="M${sx} ${sy}L${sx+R*Math.cos(a0)} ${sy+R*Math.sin(a0)}A${R} ${R} 0 0 1 ${sx+R*Math.cos(a1)} ${sy+R*Math.sin(a1)}Z" fill="var(--acc-soft)" stroke="none"/>`;}
+  o+=`<path d="M${sx} ${sy}L${sx+R*Math.cos(a0)} ${sy+R*Math.sin(a0)}A${R} ${R} 0 0 1 ${sx+R*Math.cos(a1)} ${sy+R*Math.sin(a1)}Z" fill="var(--acc-soft)" stroke="none"/>`;
+  if(up.excess>=5){const a=(up.deg-90)*Math.PI/180,L=R*.75;o+=`<line x1="${(sx+L*Math.cos(a)).toFixed(1)}" y1="${(sy+L*Math.sin(a)).toFixed(1)}" x2="${(sx+12*Math.cos(a)).toFixed(1)}" y2="${(sy+12*Math.sin(a)).toFixed(1)}" stroke="#ff3b30" stroke-width="3" marker-end="url(#ah)"/><text x="${(sx+L*Math.cos(a)+6).toFixed(1)}" y="${(sy+L*Math.sin(a)-6).toFixed(1)}" style="fill:#c4271d;font-weight:600">+${Math.round(up.excess)} µg/m³ when wind is from the ${up.dir}</text>`;}}
  const A=D.areas.filter(a=>a.lat>28.38&&a.lat<28.67&&a.lon>77.27&&a.lon<77.62).sort((a,b)=>b.n-a.n);
  A.forEach(a=>{const [x,y]=P(a.lat,a.lon);const r=Math.max(2,Math.sqrt(a.n)*0.9);const col=a.red>=3?'#ff3b30':(a.red+a.orange)>=3?'#ff9500':'#c7c7cc';
   o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity=".35" stroke="#fff" stroke-width="1"><title>${esc(a.area)}: ${a.n} units, ${a.red} Red, ${a.orange} Orange</title></circle>`});
@@ -317,7 +363,58 @@ function drawPub(){const i=RP.fc_dates.indexOf(pdl.value),s=psl.value;const f=RP
  <p class="note" style="margin:0;border-top:1px solid var(--line);padding-top:12px">Replay check: measured average that day was <span class="num">${act??'–'} µg/m³</span>, ${cat(act)[0]}</p>`;}
 pdl.addEventListener('change',drawPub);psl.addEventListener('change',drawPub);drawers.public=[drawPub];
 
-if(!location.hash)history.replaceState(null,'','#forecast');show();
+
+// ---- inspection list
+const EV=D.events,evs=$('#ev');
+const fmtT=t=>{const d=new Date(t.replace(' ','T'));return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})};
+evs.innerHTML=EV.map((e,i)=>`<option value="${i}">${nm(e.st)} · ${fmtT(e.start)}</option>`).join('')+'<option value="std">Standing list (no live hotspot)</option>';
+evs.value=String(EV.findIndex(e=>e.st==='Sector-125'&&e.start.startsWith('2026-11-25')));
+const rg=D.reg;
+function projN(W,H){const la0=28.395,la1=28.645,lo0=77.285,lo1=77.515,k=Math.cos(28.52*Math.PI/180);const sc=Math.min((W-24)/((lo1-lo0)*k),(H-24)/(la1-la0));const ox=(W-(lo1-lo0)*k*sc)/2,oy=(H-(la1-la0)*sc)/2;return (la,lo)=>[ox+(lo-lo0)*k*sc,oy+(la1-la)*sc];}
+const chipFor=u=>{let c=`<span class="chip ${u.cat==='RED'?'r':'o'}">${u.cat==='RED'?'Red':'Orange'}</span>`;if(u.status==='Consent expired')c+='<span class="chip r">Consent expired</span>';else if(u.status==='Expires within 90 days')c+='<span class="chip o">Consent expiring</span>';else if(u.status==='No consent to operate on record')c+='<span class="chip o">No consent to operate on record</span>';if(u.kind==='construction')c+='<span class="chip b">Construction</span>';if(u.kind==='non-industrial')c+='<span class="chip">Office or service</span>';return c};
+function drawIn(){const v=evs.value,std=v==='std',e=std?null:EV[+v],L=std?D.standing:e.cand;
+ $('#in-stats').innerHTML=std?stat('Red and Orange units',rg.total,'Noida office, consent register')+stat('Consent expired',rg.expired,'in the public register')+stat('Expires in 90 days',rg.exp90,'renewal reminder')+stat('No consent to operate',rg.nocto,'on record')
+  :stat('Hotspot reading',e.peak+' µg/m³',`other stations: about ${e.nbr}`)+stat('Lasted',e.hours+' hours','3 hours sets off an alert')+stat('Wind',e.calm?'Calm':(e.ws+' m/s'),e.calm?'source is close by: search 2 km':'search upwind, 6 km')+stat('Units to check',e.n,'Red and Orange, ranked below');
+ $('#in-h2').textContent=std?'All Red and Orange units':'Hotspot at '+nm(e.st);
+ $('#in-sub').textContent=std?'Without a live hotspot the list ranks by category and consent status alone':(e.calm?'Calm wind, so the source is likely within 2 km of the station':'Wind from '+e.wd+'°, so the list looks upwind');
+ const s=$('#in-map svg'),W=s.clientWidth,H=s.clientHeight;if(W){const P=projN(W,H);let o=outlineSvg(P);
+  D.upts.forEach(u=>{const [x,y]=P(u.lat,u.lon);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#c7c7cc" fill-opacity=".7"/>`});
+  if(e){const [sx,sy]=P(...Object.values(D.stations[e.st]).slice(0,2));const R=Math.abs(P(D.stations[e.st].lat+2/111,D.stations[e.st].lon)[1]-sy);
+   if(e.calm)o+=`<circle cx="${sx}" cy="${sy}" r="${R}" fill="rgba(255,149,0,.12)" stroke="#ff9500" stroke-dasharray="4 4"/>`;}
+  L.forEach((u,i)=>{const [x,y]=P(u.lat,u.lon);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i<5?9:6}" fill="#ff3b30" fill-opacity="${i<5?.9:.55}" stroke="#fff" stroke-width="1.5"><title>${esc(u.name)}, ${esc(u.area)}</title></circle>`+(i<5?`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:700">${i+1}</text>`:'')});
+  Object.entries(D.stations).forEach(([n,st_])=>{const [x,y]=P(st_.lat,st_.lon);const on=e&&n===e.st;o+=`<rect x="${x-6}" y="${y-6}" width="12" height="12" rx="2" fill="${on?'#ff9500':'#1b4f9c'}" stroke="#fff" stroke-width="1.5"/><text x="${x+10}" y="${y+4}" style="fill:${on?'var(--ink)':'var(--mut)'};font-weight:${on?700:400}">${n.replace('Sector-','S')}</text>`});
+  s.innerHTML=o;}
+ const t=$('#in-tr svg'),TW=t.clientWidth,TH=t.clientHeight;
+ if(TW&&e){const ks=Object.keys(e.trace),hs=e.trace[e.st],oth=e.times.map((_,i)=>{const a=ks.filter(k=>k!==e.st).map(k=>e.trace[k][i]).filter(v=>v!=null).sort((a,b)=>a-b);return a.length?a[Math.floor(a.length/2)]:null});
+  const mx=Math.max(...hs.filter(v=>v!=null),...oth.filter(v=>v!=null))*1.1,ml=34,mb=20,mt=8,pw=TW-ml-8,ph=TH-mb-mt,n=e.times.length,x=i=>ml+(n<2?pw/2:i*pw/(n-1)),y=v=>mt+ph-v/mx*ph;let o='';
+  [0,.5,1].forEach(f=>{o+=`<line x1="${ml}" x2="${TW-8}" y1="${y(mx*f)}" y2="${y(mx*f)}" stroke="var(--line)"/><text x="${ml-6}" y="${y(mx*f)+4}" text-anchor="end">${Math.round(mx*f)}</text>`});
+  const path=a=>a.map((v,i)=>v==null?'':`${i&&a[i-1]!=null?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+  o+=`<path d="${path(oth)}" fill="none" stroke="#8e8e93" stroke-width="2"/><path d="${path(hs)}" fill="none" stroke="#ff9500" stroke-width="3"/>`;
+  e.times.forEach((tm,i)=>{if(n<8||i%2===0)o+=`<text x="${x(i)}" y="${TH-4}" text-anchor="middle">${tm}</text>`});t.innerHTML=o;} else if(TW)t.innerHTML=`<text x="12" y="30">Pick a hotspot to see its readings</text>`;
+ const top=L[0];$('#in-flow').innerHTML=(e?[`<b>Data check</b><i>passed</i>`,`<b>Hotspot</b><i>${e.hours} h above neighbours</i>`,`<b>Wind</b><i>${e.calm?'calm':'from '+e.wd+'°'}</i>`,`<b>${e.n} units</b><i>ranked</i>`,`<b>Stack and camera check</b><i>in UPPCB's version</i>`,`<b>Duty officer</b><i>confirms in 15 min</i>`,`<b>Inspector</b><i>visits top units ${e.calm?'tonight':'within 24 h'}</i>`]:[`<b>Standing list</b><i>used for planned rounds</i>`,`<b>Inspector</b><i>verifies consent status first</i>`]).join('<i>→</i>');
+ $('#in-tab').innerHTML=`<thead><tr><th>#</th><th>Unit (partly hidden)</th><th>Where</th>${e?'<th class="r">km</th>':''}<th>Why it is on the list</th><th class="r">Score</th></tr></thead><tbody>${L.map((u,i)=>`<tr><td><span class="rk" style="${i<5?'':'background:#8e8e93'}">${i+1}</span></td><td>${esc(u.name)}</td><td>${esc(u.area)}</td>${e?`<td class="r num">${u.km}</td>`:''}<td>${chipFor(u)}</td><td class="r num">${u.score}</td></tr>`).join('')||'<tr><td colspan="6">No Red or Orange units in range. Send the Noida Authority night patrol to check burning and road dust.</td></tr>'}</tbody>`;}
+evs.addEventListener('change',drawIn);drawers.inspect=[drawIn];new ResizeObserver(drawIn).observe($('#in-map'));
+
+// ---- camera
+let clip='plant';const ct=$('#cam-t');
+function drawCam(){const C=D.cam[clip],i=+ct.value,r=C.read[i];$('#cam-img').src=C.frames[i];ct.max=C.frames.length-1;ct.style.setProperty('--p',(i/(C.frames.length-1)*100)+'%');
+ const lab={'dark smoke':'Dark smoke','white plume':'White plume','faint plume':'Faint plume','mixed':'Unclear plume','none':'No smoke','unclear':'Unclear plume'}[r.plume]||r.plume;
+ $('#cam-tag').textContent=`${r.t}s · ${lab}${r.rg!=null?' · darkness '+r.rg+' of 5':''}`;
+ const dk=C.read.filter(x=>x.plume==='dark smoke'),share=dk.length/C.read.length,worst=Math.max(0,...dk.map(x=>x.rg||0));
+ $('#cam-v').innerHTML=`<p style="margin:8px 0 4px;font-size:22px;font-weight:600">${share>=.2?'Dark smoke seen':'No dark smoke'}</p><p class="note" style="margin:0 0 10px">${dk.length} of ${C.read.length} readings showed dark smoke. Worst darkness ${worst} of 5.</p>
+ <p style="margin:0;color:var(--ink2)">${share>=.2?'This unit moves to the top of the inspection list. The marked frames are saved with the time, as support for the inspector. The inspector still visits and takes a reading.':'The unit keeps its place in the risk ranking.'}</p>`;
+ const s=$('#cam-ch svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const n=C.read.length,ml=30,mb=18,pw=W-ml-8,ph=H-mb-8,x=k=>ml+k*pw/(n-1),y=v=>8+ph-v/.4*ph;let o='';
+ [0,.2,.4].forEach(f=>{o+=`<line x1="${ml}" x2="${W-8}" y1="${y(f)}" y2="${y(f)}" stroke="var(--line)"/><text x="${ml-5}" y="${y(f)+4}" text-anchor="end">${f}</text>`});
+ o+=`<line x1="${x(i)}" x2="${x(i)}" y1="8" y2="${8+ph}" stroke="var(--acc)" stroke-width="1.5"/>`;
+ const pa=k=>C.read.map((r,j)=>r[k]==null||(k==='op'&&r.plume!=='dark smoke')?null:[x(j),y(r[k])]);
+ [['area','#8e8e93'],['op','#ff3b30']].forEach(([k,c])=>{const p=pa(k);o+=`<path d="${p.map((q,j)=>q?`${j&&p[j-1]?'L':'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`:'').join('')}" fill="none" stroke="${c}" stroke-width="2.2"/>`+p.map(q=>q?`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3" fill="${c}"/>`:'').join('')});
+ C.read.forEach((r,j)=>{if(j%2===0)o+=`<text x="${x(j)}" y="${H-3}" text-anchor="middle">${Math.round(r.t)}s</text>`});s.innerHTML=o;}
+ct.addEventListener('input',drawCam);
+$('#cam-clip').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;clip=b.dataset.c;segSet($('#cam-clip'),'c',clip);ct.value=clip==='plant'?12:4;drawCam()});
+segSet($('#cam-clip'),'c',clip);ct.max=D.cam.plant.frames.length-1;ct.value=12;drawers.camera=[drawCam];new ResizeObserver(drawCam).observe($('#cam-ch'));
+let camTimer=null;
+
+if(!location.hash)history.replaceState(null,'','#inspect');show();
 }
 </script>
 </body>
