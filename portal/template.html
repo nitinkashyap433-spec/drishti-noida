@@ -148,13 +148,16 @@ ol,ul{color:var(--ink2)}
  <div class="head"><div><h1>Camera check</h1><p>A public vision model (CLIPSeg) marks smoke in each frame, says whether it is dark or white, and rates how dark it is on the Ringelmann scale (0 clear, 5 black). Here it runs on stock video from Pexels. In the pilot it scans the stack, fuel-point and site cameras that CPCB, CAQM and the Dust Portal already require.</p></div>
 </div>
  <div class="row wide" style="margin-bottom:16px">
-  <div class="card"><h2>Live check</h2><p class="sub">The model watches a sample video of a factory and its chimneys, about 30 seconds long, and judges each frame as it plays. It runs inside the browser and starts loading as soon as the site opens.</p>
-   <div class="ctl" style="margin:10px 0"><button id="lv-go" style="height:34px;padding:0 18px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;cursor:pointer">Start live check</button></div>
+  <div class="card"><h2>Live check</h2><p class="sub">The model watches the video and judges a frame every second or two. Use the sample, or open any video file from this computer. It runs inside the browser and starts loading as soon as the site opens.</p>
+   <div class="ctl" style="margin:10px 0;gap:10px"><button id="lv-go" style="height:34px;padding:0 18px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;cursor:pointer">Start live check</button>
+    <label style="height:34px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;background:var(--fill2);color:var(--acc);font-weight:600;font-size:14px;cursor:pointer"><input type="file" id="lv-file" accept="video/*" style="display:none">Use your own video…</label>
+    <span class="note" id="lv-src" style="margin:0">Playing the sample video</span></div>
    <div class="camwrap"><video id="lv-video" playsinline muted preload="auto" style="width:100%;height:100%;object-fit:fill;display:block"></video><canvas id="lv-ov" width="480" height="270" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas><span class="camtag" id="lv-tag">Press Start</span></div>
    <p class="note" id="lv-status" style="margin:8px 0 0">Loading the camera model…</p></div>
   <div class="card"><h2>Live verdict</h2><p id="lv-verdict" style="margin:8px 0 4px;font-size:22px;font-weight:600">Not started</p><p class="note" id="lv-detail" style="margin:0 0 10px"></p>
+   <canvas id="lv-snap" width="480" height="270" style="width:100%;border-radius:8px;background:var(--fill2);display:block"></canvas><p class="note" id="lv-snap-lbl" style="margin:4px 0 10px">The exact frame the model judged appears here</p>
    <svg id="lv-ch" style="width:100%;height:110px"></svg><div class="leg"><span><i style="background:#8e8e93"></i>Share of view covered by smoke</span><span><i style="background:#ff3b30"></i>Darkness of dark smoke</span></div>
-   <p style="color:var(--ink2);margin:12px 0 0">Same model and rules as our Colab notebook. In the pilot, a small server pulls the stack, fuel-point and site camera streams UPPCB already receives and runs this check on each one. A unit with dark smoke moves to the top of the inspection list.</p></div>
+   <p style="color:var(--ink2);margin:12px 0 0">Same model and rules as our Colab notebook. In the pilot, a server runs this on the stack, fuel-point and site camera streams UPPCB already receives. A unit with dark smoke moves to the top of the inspection list. A duty officer confirms every flag.</p></div>
  </div>
  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px"><h2 style="margin:0;font-size:17px">Recorded run, frame by frame</h2><div class="seg" id="cam-clip" role="group" aria-label="Clip"><button data-c="plant">Factory view</button><button data-c="stack">Chimney close-up</button></div></div>
  <div class="row wide">
