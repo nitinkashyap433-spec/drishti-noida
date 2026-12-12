@@ -1,7 +1,7 @@
 import pandas as pd,numpy as np,json
 h=pd.read_parquet('data/noida_hourly.parquet'); core=['Sector-1','Sector-116','Sector-125','Sector-62']
 h=h[h.station.isin(core)].copy(); h.loc[(h['PM2.5']<=0)|(h['PM2.5']>1000),'PM2.5']=np.nan
-A,B=pd.Timestamp('2026-10-28'),pd.Timestamp('2026-11-21')
+A,B=pd.Timestamp('2026-10-28'),pd.Timestamp('2026-12-13')
 w=h[(h.Timestamp>=A)&(h.Timestamp<B)].copy()
 h['u']=-h.WS*np.sin(np.radians(h.WD)); h['v']=-h.WS*np.cos(np.radians(h.WD))
 cw=h.groupby('Timestamp')[['u','v']].mean(); cw['ws']=np.hypot(cw.u,cw.v); cw['wd']=(np.degrees(np.arctan2(-cw.u,-cw.v))+360)%360
