@@ -22,7 +22,7 @@ for st,g in h.groupby('station'):
     r['last30_wind_complete']=round(rec['WS'].notna().mean(),3)
     rows.append(r)
     for t in g.index[stuck|spike|inv]:
-        if t>=pd.Timestamp('2025-10-01'):
+        if t>=pd.Timestamp('2026-10-01'):
             kind='stuck value' if stuck.get(t,False) else ('spike' if spike.get(t,False) else 'PM2.5 > PM10')
             flags.append(dict(station=st,time=str(t),kind=kind,pm25=None if pd.isna(pm[t]) else float(pm[t]),pm10=None if pd.isna(g['PM10'][t]) else float(g['PM10'][t])))
 df=pd.DataFrame(rows); print(df.to_string())

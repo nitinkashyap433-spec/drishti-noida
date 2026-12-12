@@ -49,9 +49,7 @@ aside{background:rgba(246,246,248,.86);backdrop-filter:saturate(180%) blur(20px)
   <a href="#camera"><svg class="ic" viewBox="0 0 24 24"><path d="M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97"/><path d="M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z"/><path d="M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15"/><path d="M2 21v-4"/><path d="M7 9h.01"/></svg>Camera check</a>
   <a href="#forecast"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-6"/></svg>Smog forecast</a>
   <a href="#sources"><svg class="ic" viewBox="0 0 24 24"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></svg>Sources</a>
-  <a href="#alerts"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alert desk</a>
   <a href="#quality"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>Data checks</a>
-  <a href="#public"><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Public view</a>
  </nav></div>
  <div class="stations"><div class="lbl">Stations · 30-day PM2.5</div><div id="stlist"></div></div>
  <div class="meta" id="meta"></div>
@@ -117,6 +115,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-top:.5px solid var(--line);margin-top:8px;font-size:15px}
 .bad{color:var(--neg);font-weight:500}
 ol,ul{color:var(--ink2)}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;background:#eef4ff;border-radius:12px;padding:12px 16px;margin:0 0 16px;font-size:14px;color:var(--ink2)}
+.explain b{color:var(--ink);font-weight:600;display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+@media(max-width:860px){.explain{grid-template-columns:1fr}}
 .chip{display:inline-block;font-size:11.5px;line-height:1.5;padding:1px 8px;border-radius:999px;background:var(--fill2);color:var(--ink2);margin:2px 4px 2px 0}
 .chip.r{background:rgba(255,59,48,.12);color:#c4271d}.chip.o{background:rgba(255,149,0,.14);color:#a35f00}.chip.b{background:var(--acc-soft);color:#0058b8}
 .rk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;font-weight:600}
@@ -130,8 +131,9 @@ ol,ul{color:var(--ink2)}
 
 <!-- INSPECT -->
 <section class="view" id="v-inspect">
- <div class="head"><div><h1>Inspection list</h1><p>Where to send an inspector today, and why. Built from real CPCB station readings and the real UPPCB consent register. Pick a real hotspot from November to December 2026, when Noida had 8 working stations.</p></div>
+ <div class="head"><div><h1>Inspection list</h1><p>Where to send an inspector, and why. Real CPCB station readings and the real UPPCB consent register.</p></div>
   <div class="ctl"><select id="ev" aria-label="Hotspot"></select></div></div>
+ <div class="explain"><div><b>What this screen tells you</b>When one station reads far above the others, which nearby units an inspector should check first.</div><div><b>How to read it</b>Pick a hotspot (top right). The map shows the station and the units around it. The table ranks the units, with the reasons to check each one.</div></div>
  <div class="stats" id="in-stats"></div>
  <div class="row wide" style="margin-top:16px">
   <div class="card"><h2 id="in-h2">Hotspot and nearby units</h2><p class="sub" id="in-sub"></p><div class="fig" id="in-map" style="height:470px"><svg></svg></div>
@@ -139,7 +141,7 @@ ol,ul{color:var(--ink2)}
   <div class="card"><h2>Readings around the hotspot</h2><p class="sub">PM2.5 µg/m³ each hour: the hotspot station against the middle of the other stations</p><div class="fig" id="in-tr" style="height:180px"><svg></svg></div>
    <h2 style="margin-top:18px">What happens next</h2><div class="flow" id="in-flow"></div></div>
  </div>
- <div class="card" style="margin-top:16px"><h2>Ranked list for the inspector</h2><p class="sub">Score = category + consent status + position against the wind + type of unit. Names are partly hidden in this public demo. UPPCB's version shows full names, stack monitor readings and camera links.</p><div class="scroll"><table id="in-tab"></table></div>
+ <div class="card" style="margin-top:16px"><h2>Ranked list for the inspector</h2><p class="sub">Names as listed in the UPPCB public consent register. Score = category + consent status + position against the wind + type of unit. In UPPCB's version each row also shows the unit's stack monitor reading and camera.</p><div class="scroll"><table id="in-tab"></table></div>
   <p class="note">Consent status is read from the public register. A unit shown as expired may have renewed through another route, so the officer checks before acting.</p></div>
 </section>
 
@@ -147,7 +149,7 @@ ol,ul{color:var(--ink2)}
 <section class="view" id="v-camera">
  <div class="head"><div><h1>Camera check</h1><p>A public vision model (CLIPSeg) marks smoke in each frame, says whether it is dark or white, and rates how dark it is on the Ringelmann scale (0 clear, 5 black). Here it runs on stock video from Pexels. In the pilot it scans the stack, fuel-point and site cameras that CPCB, CAQM and the Dust Portal already require.</p></div>
 </div>
- <div class="row wide" style="margin-bottom:16px">
+ <div class="explain"><div><b>What this screen tells you</b>Whether a camera shows dark smoke right now, and how dark it is.</div><div><b>How to read it</b>Press Start, or open your own video. Red marks dark smoke. The right panel shows the exact frame the model judged and its verdict.</div></div> <div class="row wide" style="margin-bottom:16px">
   <div class="card"><h2>Live check</h2><p class="sub">The model watches the video and judges a frame every second or two. Use the sample, or open any video file from this computer. It runs inside the browser and starts loading as soon as the site opens.</p>
    <div class="ctl" style="margin:10px 0;gap:10px"><button id="lv-go" style="height:34px;padding:0 18px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;cursor:pointer">Start live check</button>
     <label style="height:34px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;background:var(--fill2);color:var(--acc);font-weight:600;font-size:14px;cursor:pointer"><input type="file" id="lv-file" accept="video/*" style="display:none">Use your own video…</label>
@@ -176,13 +178,16 @@ ol,ul{color:var(--ink2)}
 
 <!-- FORECAST -->
 <section class="view" id="v-forecast">
- <div class="head"><div><h1>Smog forecast</h1><p>Next-day PM2.5 at each CPCB station. Trained on 2019–2023, tested on 2024 to December 2026, data the model never saw.</p></div>
-  <div class="ctl"><select id="fc-st" aria-label="Station"></select><div class="seg" id="fc-win" role="group" aria-label="Period"><button data-w="w25">Winter 25–26</button><button data-w="w24">Winter 24–25</button><button data-w="all">All test</button></div></div></div>
+ <div class="head"><div><h1>Smog forecast</h1><p>How bad the air will be in the next two days at each station, and how well the tool has forecast this winter.</p></div></div>
+ <div class="explain"><div><b>What this screen tells you</b>The forecast for the next two days, what residents would be told, and how the tool did on every day of this winter.</div><div><b>How to read it</b>Fine dust (PM2.5) in micrograms per cubic metre. Very Poor is above 120, Severe above 250. The range is where the true value falls on 8 days in 10.</div></div>
+ <div class="card" id="fc-live"></div>
+ <div class="head" style="margin-top:28px"><div><h1 style="font-size:26px">How the forecast did this winter</h1><p>Each day the tool forecast the next day's air. Here is what it said against what happened. It learned from 2019 to 2023 only.</p></div>
+  <div class="ctl"><select id="fc-st" aria-label="Station"></select><div class="seg" id="fc-win" role="group" aria-label="Period"><button data-w="w26">This winter</button><button data-w="w25">Last winter</button><button data-w="all">2024 to now</button></div></div></div>
  <div class="stats" id="fc-stats"></div>
  <div class="row">
   <div class="card"><h2>Measured vs forecast, 1 day ahead</h2><p class="sub" id="fc-sub"></p><div class="fig" id="fc-fig" style="height:390px"><svg></svg></div>
-   <div class="leg"><span><i style="background:#1c1c1e;height:3px;border-radius:2px"></i>Measured</span><span><i style="background:var(--acc);height:3px;border-radius:2px"></i>Forecast</span><span><i style="background:var(--acc-soft)"></i>80% range</span><span><i style="background:rgba(60,60,67,.3);height:3px;border-radius:2px"></i>Copy yesterday</span></div></div>
-  <div class="card"><h2>Against the simple baseline</h2><p class="sub">All 4 stations, test period</p>
+   <div class="leg"><span><i style="background:#1c1c1e;height:3px;border-radius:2px"></i>Measured</span><span><i style="background:var(--acc);height:3px;border-radius:2px"></i>Forecast</span><span><i style="background:var(--acc-soft)"></i>80% range</span><span><i style="background:rgba(60,60,67,.3);height:3px;border-radius:2px"></i>Simple rule: tomorrow = today</span></div></div>
+  <div class="card"><h2>Against the simple rule</h2><p class="sub">All 4 stations, test period</p>
    <div class="seg" id="fc-h" role="group" aria-label="Horizon" style="margin-bottom:12px"><button data-h="H1">1 day</button><button data-h="H2">2 days</button></div>
    <div class="scroll"><table id="fc-tab"></table></div>
    <p class="note">Episode start: a day that turns Very Poor after a day below 120. The weather row uses next-day measured weather as a stand-in for an IMD forecast, so it is an upper bound.</p></div>
@@ -192,13 +197,21 @@ ol,ul{color:var(--ink2)}
    <div style="display:flex;justify-content:space-between;font-size:15px;margin-top:4px"><label for="cut">Alert when chance is at least</label><span class="num" id="cutv" style="color:var(--acc);font-weight:600"></span></div><input id="cut" type="range" min="0.05" max="0.9" step="0.01">
    <div class="lrow"><span>Also alert when today is already Severe</span><label class="sw"><input type="checkbox" id="hyb" checked aria-label="Also alert when today is already Severe"><span></span></label></div>
    <div class="stats" id="sev-k" style="margin-top:12px"></div></div>
-  <div class="card"><h2>Reading the result</h2><p style="margin:0 0 8px;color:var(--ink2)">On ordinary winter days the model is only a little better than copying yesterday.</p><p style="margin:0 0 8px;color:var(--ink2)">Its value is at turning points, when air is about to tip into Very Poor or Severe. That is where copying yesterday is always late.</p><p style="margin:0;color:var(--ink2)">For Severe days both rules run together. Officers check each alert before acting.</p></div>
+  <div class="card"><h2>Reading the result</h2><p style="margin:0 0 8px;color:var(--ink2)">On ordinary winter days the tool is only a little better than the simple rule.</p><p style="margin:0 0 8px;color:var(--ink2)">Its value is at turning points, when air is about to tip into Very Poor or Severe. That is where the simple rule is always late.</p><p style="margin:0;color:var(--ink2)">For Severe days both rules run together. Officers check each alert before acting.</p></div>
  </div>
+</section>
+
+<!-- PUBLIC -->
+<section class="view" id="v-public">
+ <div class="head" style="margin-top:28px"><div><h1 style="font-size:26px">What residents would see</h1><p>The same forecast, written for the public in Hindi and English, with its range.</p></div><div class="ctl"><select id="pub-d" aria-label="Day"></select><select id="pub-st" aria-label="Station"></select></div></div>
+ <div class="row"><div class="card" id="pub"></div>
+  <div class="card"><h2>Uncertainty, said plainly</h2><p style="color:var(--ink2);margin:8px 0">We never publish one number as if it were certain. We show the likely range and how sure we are.</p><p style="color:var(--ink2);margin:0 0 8px">New low-cost sensor readings stay marked indicative until checked against a reference station.</p><div id="bands"></div></div></div>
 </section>
 
 <!-- SOURCES -->
 <section class="view" id="v-sources">
  <div class="head"><div><h1>Where the extra pollution comes from</h1><p id="src-p"></p></div><div class="ctl"><select id="src-st" aria-label="Station"></select></div></div>
+ <div class="explain"><div><b>What this screen tells you</b>Which wind direction brings dirtier air to each station, and which consented units lie that way.</div><div><b>How to read it</b>The red arrow points from where dirty air comes. The blue petals on the right show how much extra dust each wind direction brings, from winter hours since 2022.</div></div>
  <div class="row">
   <div class="card"><h2>Consented units and stations</h2><p class="sub">UPPCB OCMMS register, placed at sector centres, inside the Noida boundary</p><div class="fig" id="map" style="height:460px"><svg></svg></div>
    <div class="leg"><span><i style="background:var(--c5);border-radius:50%"></i>Red category</span><span><i style="background:var(--c4);border-radius:50%"></i>Orange category</span><span><i style="background:#c7c7cc;border-radius:50%"></i>Other</span><span><i style="background:var(--acc)"></i>Station</span><span>* approximate position</span></div></div>
@@ -208,7 +221,7 @@ ol,ul{color:var(--ink2)}
 
 <!-- ALERTS -->
 <section class="view" id="v-alerts">
- <div class="head"><div><h1>Alert desk · November 2025 replay</h1><p>Real station data and model outputs, day by day. Dust Portal and camera checks are shown as they would work, with simulated data.</p></div></div>
+ <div class="head" style="margin-top:28px"><div><h1 style="font-size:26px">This winter's worst spell, day by day</h1><p>28 October to 20 November 2026. Real readings and the alerts the tool would have sent each evening. Move the slider to step through the days.</p></div></div>
  <div class="card"><h2>Worst station daily average</h2><p class="sub">Red bars are Severe days. Blue dots mark a Severe alert issued the evening before</p><div class="fig" id="tl" style="height:160px"><svg></svg></div><input id="day" type="range" min="0" step="1" aria-label="Day"></div>
  <div class="row" style="margin-top:16px"><div id="cards"></div>
   <div class="card"><h2>Routing</h2><p class="sub">Drishti raises and routes. Enforcement stays with the department</p><div class="scroll"><table>
@@ -223,17 +236,13 @@ ol,ul{color:var(--ink2)}
 <!-- QUALITY -->
 <section class="view" id="v-quality">
  <div class="head"><div><h1>Data checks</h1><p>Automatic checks on every hourly reading from the 8 CPCB stations in Noida, run before any number reaches an officer.</p></div></div>
+ <div class="explain"><div><b>What this screen tells you</b>Which stations can be trusted, and the faults the checks found.</div><div><b>How to read it</b>Each row is a station: how complete its data is, its longest gap and the faults found. Faulty hours are dropped before any alert.</div></div>
  <div class="card scroll"><table id="dq"></table></div>
  <div class="row" style="margin-top:16px"><div class="card"><h2>What the checks found</h2><ul id="dq-find" style="margin:8px 0 0;padding-left:18px;color:var(--ink2)"></ul></div>
   <div class="card"><h2>Checks</h2><ul style="margin:8px 0 0;padding-left:18px;color:var(--ink2)"><li>Missing hours and longest gap</li><li>Same value for 4+ hours</li><li>Spikes over 3× the 24-hour median</li><li>PM2.5 above PM10</li><li>Missing wind data</li></ul></div></div>
 </section>
 
-<!-- PUBLIC -->
-<section class="view" id="v-public">
- <div class="head"><div><h1>Public advisory</h1><p>What a resident sees. A range and a confidence, in Hindi and English.</p></div><div class="ctl"><select id="pub-d" aria-label="Day"></select><select id="pub-st" aria-label="Station"></select></div></div>
- <div class="row"><div class="card" id="pub"></div>
-  <div class="card"><h2>Uncertainty, said plainly</h2><p style="color:var(--ink2);margin:8px 0">We never publish one number as if it were certain. We show the likely range and how sure we are.</p><p style="color:var(--ink2);margin:0 0 8px">New low-cost sensor readings stay marked indicative until checked against a reference station.</p><div id="bands"></div></div></div>
-</section>
+
 
 <p class="note" style="margin-top:32px">Data: CPCB CAAQMS hourly data, Noida stations 2019 to December 2026; UPPCB OCMMS consent register; OpenStreetMap sector locations. Team Drishti, Sanrakshan'26.</p>
 </div>
@@ -257,24 +266,24 @@ const segs=(idx,a,x,y)=>{const out=[];let cur=[];idx.forEach((i,k)=>{const v=a[i
 // sidebar stations
 $('#stlist').innerHTML=Object.keys(D.stations).sort((a,b)=>+a.split('-')[1]-+b.split('-')[1]).map(s=>{const v=D.latest[s];return `<div class="st"><span class="dot" style="background:${cat(v)[1]}"></span><span>${nm(s)}</span><span class="num" style="font-size:12px;color:var(--mut)">${v??'–'}</span></div>`}).join('');
 $('#meta').innerHTML=`<div class="mono">${D.units_total.toLocaleString('en-IN')} consented units</div><div class="mono">${m.H1.n.toLocaleString('en-IN')} test station-days</div>`;
-$('#fresh').textContent='data to '+D.data_end.slice(0,10);
+$('#fresh').textContent='CPCB data up to '+new Date(D.data_end.replace(' ','T')).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
 
 const views={inspect:'Inspection list',camera:'Camera check',forecast:'Smog forecast',sources:'Sources',alerts:'Alert desk',quality:'Data checks',public:'Public view'};const drawers={};
-function show(){const h=(location.hash||'#inspect').slice(1);const v=views[h]?h:'inspect';
- Object.keys(views).forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+function show(){const h0=(location.hash||'#inspect').slice(1),h=(h0==='alerts'||h0==='public')?'forecast':h0;const v=views[h]?h:'inspect';
+ Object.keys(views).forEach(x=>$('#v-'+x).classList.toggle('on',x===v||(v==='forecast'&&(x==='alerts'||x==='public'))));
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
- $('#crumb').textContent=views[v];(drawers[v]||[]).forEach(f=>f());}
+ $('#crumb').textContent=views[v];(drawers[v]||[]).forEach(f=>f());if(v==='forecast')[...(drawers.alerts||[]),...(drawers.public||[]),...(drawers.live||[])].forEach(f=>f());}
 addEventListener('hashchange',show);
 const segSet=(el,attr,val)=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val));
 
 // ---- forecast
 const fst=$('#fc-st');fst.innerHTML=core.map(s=>`<option value="${s}">${nm(s)}</option>`).join('');fst.value='Sector-116';
-let win='w25',hz='H1';
+let win='w26',hz='H1';
 const stat=(l,v,c)=>`<div class="card stat"><div class="l">${l}</div><div class="v">${String(v).replace(/ (µg\/m³)$/,'<small>$1</small>').replace(/%$/,'<small>%</small>')}</div><div class="c">${c}</div></div>`;
-$('#fc-stats').innerHTML=stat('Episode starts caught, 2 days ahead',pct(m.H2.ai_wx.onset),`copy yesterday: 0% · ${m.H2.onsets} starts`)+stat('Episode starts caught, 1 day ahead',pct(m.H1.ai_wx.onset),`station data only: ${pct(m.H1.ai.onset)}`)+stat('Average error, 1 day ahead',m.H1.ai_wx.mae+' µg/m³',`copy yesterday: ${m.H1.persist.mae}`)+stat('Range held the true value',pct(m.band80.H1),'target 80%');
+$('#fc-stats').innerHTML=stat('Episode starts caught, 2 days ahead',pct(m.H2.ai_wx.onset),`simple rule: 0% · ${m.H2.onsets} starts`)+stat('Episode starts caught, 1 day ahead',pct(m.H1.ai_wx.onset),`station data only: ${pct(m.H1.ai.onset)}`)+stat('Average error, 1 day ahead',m.H1.ai_wx.mae+' µg/m³',`simple rule: ${m.H1.persist.mae}`)+stat('Range held the true value',pct(m.band80.H1),'target 80%');
 function drawFc(){
  const s=$('#fc-fig svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
- const S=D.series[fst.value];let i0=0,i1=S.dates.length;const rng={w25:['2025-10-01','2026-02-28'],w24:['2024-10-01','2025-02-28']}[win];
+ const S=D.series[fst.value];let i0=0,i1=S.dates.length;const rng={w26:['2026-10-01','2027-02-28'],w25:['2025-10-01','2026-02-28']}[win];
  if(rng){i0=S.dates.findIndex(d=>d>=rng[0]);i1=S.dates.findIndex(d=>d>rng[1]);if(i1<0)i1=S.dates.length}
  const idx=[];for(let i=i0;i<i1;i++)idx.push(i);
  $('#fc-sub').textContent=`${nm(fst.value)} · ${S.dates[i0]} to ${S.dates[i1-1]}`;
@@ -292,10 +301,10 @@ function drawFc(){
  segs(idx,S.wx,x,y).forEach(sg=>o+=`<path d="${smooth(sg)}" fill="none" stroke="#007aff" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`);
  s.innerHTML=o;}
 function drawTab(){const M=m[hz],r=(k,l)=>`<tr><td>${l}</td><td class="r num">${M[k].mae}</td><td class="r num">${pct(M[k].hit)}</td><td class="r num">${pct(M[k].fa)}</td><td class="r num" style="color:${k==='ai_wx'?'var(--acc)':'inherit'}">${pct(M[k].onset)}</td></tr>`;
- $('#fc-tab').innerHTML=`<thead><tr><th>Method</th><th class="r">Error</th><th class="r">Very Poor caught</th><th class="r">False</th><th class="r">Starts caught</th></tr></thead><tbody>${r('persist','Copy yesterday')}${r('ai','Model, station data')}${r('ai_wx','Model + weather')}</tbody>`;}
+ $('#fc-tab').innerHTML=`<thead><tr><th>Method</th><th class="r">Error</th><th class="r">Very Poor caught</th><th class="r">False</th><th class="r">Starts caught</th></tr></thead><tbody>${r('persist','Simple rule: tomorrow = today')}${r('ai','Model, station data')}${r('ai_wx','Model + weather')}</tbody>`;}
 function drawSev(){const P=D.prob250,c=+$('#cut').value,hyb=$('#hyb').checked;$('#cutv').textContent=Math.round(c*100)+'%';const ce=$('#cut');ce.style.setProperty('--p',((c-ce.min)/(ce.max-ce.min)*100)+'%');
  let tp=0,fp=0,ev=0,ptp=0,pfp=0;P.p.forEach((p,i)=>{const a=p>=c||(hyb&&P.prev[i]);const yv=P.y[i];ev+=yv;if(a&&yv)tp++;if(a&&!yv)fp++;if(P.prev[i]&&yv)ptp++;if(P.prev[i]&&!yv)pfp++});
- $('#sev-k').innerHTML=stat('Severe days caught',pct(tp/ev),`copy yesterday: ${pct(ptp/ev)}`)+stat('Alerts that were false',pct(fp/Math.max(tp+fp,1)),`copy yesterday: ${pct(pfp/Math.max(ptp+pfp,1))}`)+stat('Alerts raised',tp+fp,`${ev} Severe station-days`);}
+ $('#sev-k').innerHTML=stat('Severe days caught',pct(tp/ev),`simple rule: ${pct(ptp/ev)}`)+stat('Alerts that were false',pct(fp/Math.max(tp+fp,1)),`simple rule: ${pct(pfp/Math.max(ptp+pfp,1))}`)+stat('Alerts raised',tp+fp,`${ev} Severe station-days`);}
 $('#cut').value=D.prob250.cut;$('#cut').addEventListener('input',drawSev);$('#hyb').addEventListener('change',drawSev);fst.addEventListener('change',drawFc);
 $('#fc-win').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;win=b.dataset.w;segSet($('#fc-win'),'w',win);drawFc()});
 $('#fc-h').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hz=b.dataset.h;segSet($('#fc-h'),'h',hz);drawTab()});
@@ -333,7 +342,7 @@ sst.addEventListener('change',()=>{drawMap();drawRose()});drawers.sources=[drawM
 const roM=new ResizeObserver(()=>{drawMap();drawRose()});roM.observe($('#map'));roM.observe($('#rose'));
 
 // ---- alerts
-const RP=D.replay,days=RP.dates,dayEl=$('#day');dayEl.max=days.length-1;dayEl.value=6;
+const RP=D.replay,days=RP.dates,dayEl=$('#day');dayEl.max=days.length-1;dayEl.value=Math.max(0,days.indexOf('2026-11-07'));
 const cmax=days.map((d,i)=>Math.max(...core.map(s=>RP.daily[s]?.[i]??0)));
 function drawTl(){const s=$('#tl svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const i=+dayEl.value;const ml=36,mr=4,mt=14,mb=20,pw=W-ml-mr,ph=H-mt-mb,ym=400,bw=pw/days.length;let o='';
  [120,250].forEach(v=>{const y=mt+ph*(1-v/ym);o+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="${v==250?'var(--c6)':'var(--c5)'}" stroke-dasharray="2 3"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${v}</text>`});
@@ -349,7 +358,7 @@ function drawCards(){const i=+dayEl.value,d=days[i],nx=days[i+1];const fc=RP.eve
   <p style="margin:0 0 8px;color:var(--ink2)">Wind ${esc(e.wind)}, so the source is likely within 2 km. Nearby: ${e.near_red} Red and ${e.near_orange} Orange units in ${esc(Object.keys(e.near_areas).join(', '))}.</p>
   <ol style="margin:0;padding-left:18px;font-size:14px;color:var(--ink2)"><li>Noida Authority patrol checks open burning and uncovered C&amp;D material</li><li>Dust Portal camera snapshot of sites within 2 km, reviewed by the officer <span class="note">(simulated)</span></li><li>UPPCB RO adds nearby Red and Orange units to tomorrow's inspections</li><li>Closed with a geotagged photo and a note</li></ol></div>`});
  if(!fc.length&&!hs.length)o+=`<div class="card note">No alerts for this day</div>`;$('#cards').innerHTML=o;}
-dayEl.addEventListener('input',()=>{dayEl.style.setProperty('--p',(dayEl.value/dayEl.max*100)+'%');drawTl();drawCards()});dayEl.style.setProperty('--p',(6/(days.length-1)*100)+'%');drawers.alerts=[drawTl,drawCards];const roT=new ResizeObserver(drawTl);roT.observe($('#tl'));
+dayEl.addEventListener('input',()=>{dayEl.style.setProperty('--p',(dayEl.value/dayEl.max*100)+'%');drawTl();drawCards()});dayEl.style.setProperty('--p',(dayEl.value/(days.length-1)*100)+'%');drawers.alerts=[drawTl,drawCards];const roT=new ResizeObserver(drawTl);roT.observe($('#tl'));
 
 // ---- quality
 function drawDq(){const bad=b=>b?' class="r num bad"':' class="r num"';
@@ -360,20 +369,29 @@ function drawDq(){const bad=b=>b?' class="r num bad"':' class="r num"';
 drawers.quality=[drawDq];
 
 // ---- public
-const pdl=$('#pub-d'),psl=$('#pub-st');pdl.innerHTML=RP.fc_dates.map(d=>`<option value="${d}">${+d.slice(8)} Nov 2025</option>`).join('');pdl.value='2025-11-08';psl.innerHTML=core.map(s=>`<option value="${s}">${nm(s)}</option>`).join('');psl.value='Sector-125';
+const pdl=$('#pub-d'),psl=$('#pub-st'),LV=D.live;const fmtD=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+pdl.innerHTML=LV.days.map((d,i)=>`<option value="${d}">${i===0?'Tomorrow':'Day after'}: ${fmtD(d)}</option>`).join('');pdl.value=LV.days[0];psl.innerHTML=core.map(s=>`<option value="${s}">${nm(s)}</option>`).join('');psl.value='Sector-62';
 $('#bands').innerHTML=`<table style="margin-top:8px"><tbody>${CATS.map((c,k)=>`<tr><td><span class="dot" style="display:inline-block;background:${c[2]};margin-right:8px"></span>${c[1]}</td><td class="r num">${[0,31,61,91,121,251][k]}${k<5?'–'+c[0]:'+'}</td></tr>`).join('')}</tbody></table><p class="note">CPCB PM2.5 categories, 24-hour average, µg/m³</p>`;
-function drawPub(){const i=RP.fc_dates.indexOf(pdl.value),s=psl.value;const f=RP.fc[s]?.[i],lo=RP.fc_lo[s]?.[i],hi=RP.fc_hi[s]?.[i];
- if(f==null){$('#pub').innerHTML='<p class="note">No forecast for this station on this day, because of a data gap.</p>';return}
- const [c]=cat(f),[cl]=cat(lo),[ch]=cat(hi);const act=RP.daily[s]?.[RP.dates.indexOf(pdl.value)];
+function drawPub(){const s=psl.value,F=LV.stations[s]?.[pdl.value];
+ if(!F){$('#pub').innerHTML='<p class="note">No forecast for this station, because of a data gap.</p>';return}
+ const f=F.pred,lo=F.lo,hi=F.hi,[c]=cat(f),[cl]=cat(lo),[ch]=cat(hi);
  const hin={'Good':'अच्छी','Satisfactory':'संतोषजनक','Moderate':'मध्यम','Poor':'खराब','Very Poor':'बहुत खराब','Severe':'गंभीर'};const bad=f>120;
- $('#pub').innerHTML=`<p class="note" style="margin:0">${nm(s)}, Noida · forecast for ${+pdl.value.slice(8)} November</p>
- <div style="display:flex;align-items:baseline;gap:12px;margin:16px 0 8px"><span class="num" style="font-size:64px;font-weight:600;letter-spacing:-.03em;line-height:1">${Math.round(f)}</span><span class="note">µg/m³ · ${c}</span></div>
+ $('#pub').innerHTML=`<p class="note" style="margin:0">${nm(s)}, Noida · forecast for ${fmtD(pdl.value)}</p>
+ <div style="display:flex;align-items:baseline;gap:12px;margin:16px 0 8px"><span class="num" style="font-size:64px;font-weight:600;letter-spacing:-.03em;line-height:1">${f}</span><span class="note">µg/m³ · ${c}</span></div>
  <div style="margin-bottom:16px">${scale(f).replace('class="scale"','class="scale" style="width:100%;height:8px"')}</div>
- <p style="margin:0 0 4px">Likely between <span class="num">${Math.round(lo)}</span> and <span class="num">${Math.round(hi)}</span>. ${cl===ch?'Confident it will be '+c:'Could be '+cl+' to '+ch}</p>
- <p class="note" style="margin:0 0 16px">8 in 10 days fall inside this range</p>
- <p style="margin:0 0 8px" lang="hi">कल हवा ${hin[c]} रहेगी। ${bad?'सुबह की सैर और बाहर व्यायाम न करें। बच्चे और बुज़ुर्ग घर के अंदर रहें। कचरा या पत्ते न जलाएँ।':'सामान्य गतिविधियाँ ठीक हैं।'}</p>
- <p style="margin:0 0 16px;color:var(--ink2)">${bad?'Avoid morning walks and outdoor exercise. Children and older people should stay indoors. Do not burn waste or leaves.':'Normal outdoor activity is fine.'}</p>
- <p class="note" style="margin:0;border-top:1px solid var(--line);padding-top:12px">Replay check: measured average that day was <span class="num">${act??'–'} µg/m³</span>, ${cat(act)[0]}</p>`;}
+ <p style="margin:0 0 4px">Likely between <span class="num">${lo}</span> and <span class="num">${hi}</span>. ${cl===ch?'Confident it will be '+c:'Could be '+cl+' to '+ch}</p>
+ <p class="note" style="margin:0 0 16px">Chance of a Very Poor day: ${pct(F.p_vpoor)} · Severe: ${pct(F.p_severe)}</p>
+ <p style="margin:0 0 8px" lang="hi">हवा ${hin[c]} रहने की संभावना है। ${bad?'सुबह की सैर और बाहर व्यायाम न करें। बच्चे और बुज़ुर्ग घर के अंदर रहें। कचरा या पत्ते न जलाएँ।':'सामान्य गतिविधियाँ ठीक हैं। कचरा या पत्ते न जलाएँ।'}</p>
+ <p style="margin:0;color:var(--ink2)">${bad?'Avoid morning walks and outdoor exercise. Children and older people should stay indoors. Do not burn waste or leaves.':'Normal outdoor activity is fine. Do not burn waste or leaves.'}</p>`;}
+// next two days card
+function drawLive(){const fmt=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+ const rows=core.map(s=>{const L=LV.stations[s]||{},y=LV.last_day[s];return `<tr><td><b>${nm(s)}</b></td><td class="r num">${y??'–'} <span class="note">${y!=null?cat(y)[0]:''}</span></td>${LV.days.map(d=>{const F=L[d];if(!F)return '<td>–</td>';const [c,col]=cat(F.pred);return `<td><span class="dot" style="display:inline-block;background:${col};margin-right:6px"></span><b class="num">${F.pred}</b> ${c}<div class="note">likely ${F.lo} to ${F.hi} · Very Poor ${pct(F.p_vpoor)}</div></td>`}).join('')}</tr>`}).join('');
+ const wst=core.reduce((b,s)=>((LV.stations[s]?.[LV.days[1]]?.p_vpoor||0)>(LV.stations[b]?.[LV.days[1]]?.p_vpoor||0)?s:b),core[0]),worst=LV.stations[wst]?.[LV.days[1]]?.p_vpoor||0;
+ $('#fc-live').innerHTML=`<h2>Forecast for the next two days</h2><p class="sub">Made from CPCB readings up to ${fmt(LV.made_from)}, 11 pm. Uses station readings only. Adding the IMD weather forecast would make it sharper.</p>
+ <div class="scroll"><table><thead><tr><th>Station</th><th class="r">Measured ${fmt(LV.made_from)}</th>${LV.days.map((d,i)=>`<th>${i===0?'Tomorrow':'Day after'} · ${fmt(d)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+ <p style="margin:12px 0 0;color:var(--ink2)">${worst>=0.5?`<b>What it means:</b> air is set to worsen. ${nm(wst)} has a ${pct(worst)} chance of a Very Poor day on ${fmt(LV.days[1])}. The alert desk would warn Noida Authority to step up road sprinkling and dust checks.`:'<b>What it means:</b> no Very Poor day is likely in the next two days. Routine checks continue.'}</p>
+ <p class="note" style="margin:6px 0 0">Two days ahead is less certain than one day ahead, so its range is wider.</p>`;}
+drawers.live=[drawLive];
 pdl.addEventListener('change',drawPub);psl.addEventListener('change',drawPub);drawers.public=[drawPub];
 
 
@@ -381,7 +399,7 @@ pdl.addEventListener('change',drawPub);psl.addEventListener('change',drawPub);dr
 const EV=D.events,evs=$('#ev');
 const fmtT=t=>{const d=new Date(t.replace(' ','T'));return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})};
 evs.innerHTML=EV.map((e,i)=>`<option value="${i}">${nm(e.st)} · ${fmtT(e.start)}</option>`).join('')+'<option value="std">Standing list (no live hotspot)</option>';
-evs.value=String(EV.findIndex(e=>e.st==='Sector-125'&&e.start.startsWith('2026-11-25')));
+evs.value=String(EV.length-1);
 const rg=D.reg;
 function projN(W,H){const la0=28.395,la1=28.645,lo0=77.285,lo1=77.515,k=Math.cos(28.52*Math.PI/180);const sc=Math.min((W-24)/((lo1-lo0)*k),(H-24)/(la1-la0));const ox=(W-(lo1-lo0)*k*sc)/2,oy=(H-(la1-la0)*sc)/2;return (la,lo)=>[ox+(lo-lo0)*k*sc,oy+(la1-la)*sc];}
 const chipFor=u=>{let c=`<span class="chip ${u.cat==='RED'?'r':'o'}">${u.cat==='RED'?'Red':'Orange'}</span>`;if(u.status==='Consent expired')c+='<span class="chip r">Consent expired</span>';else if(u.status==='Expires within 90 days')c+='<span class="chip o">Consent expiring</span>';else if(u.status==='No consent to operate on record')c+='<span class="chip o">No consent to operate on record</span>';if(u.kind==='construction')c+='<span class="chip b">Construction</span>';if(u.kind==='non-industrial')c+='<span class="chip">Office or service</span>';return c};
@@ -405,7 +423,7 @@ function drawIn(){const v=evs.value,std=v==='std',e=std?null:EV[+v],L=std?D.stan
   o+=`<path d="${path(oth)}" fill="none" stroke="#8e8e93" stroke-width="2"/><path d="${path(hs)}" fill="none" stroke="#ff9500" stroke-width="3"/>`;
   e.times.forEach((tm,i)=>{if(n<8||i%2===0)o+=`<text x="${x(i)}" y="${TH-4}" text-anchor="middle">${tm}</text>`});t.innerHTML=o;} else if(TW)t.innerHTML=`<text x="12" y="30">Pick a hotspot to see its readings</text>`;
  const top=L[0];$('#in-flow').innerHTML=(e?[`<b>Data check</b><i>passed</i>`,`<b>Hotspot</b><i>${e.hours} h above neighbours</i>`,`<b>Wind</b><i>${e.calm?'calm':'from '+e.wd+'°'}</i>`,`<b>${e.n} units</b><i>ranked</i>`,`<b>Stack and camera check</b><i>in UPPCB's version</i>`,`<b>Duty officer</b><i>confirms in 15 min</i>`,`<b>Inspector</b><i>visits top units ${e.calm?'tonight':'within 24 h'}</i>`]:[`<b>Standing list</b><i>used for planned rounds</i>`,`<b>Inspector</b><i>verifies consent status first</i>`]).join('<i>→</i>');
- $('#in-tab').innerHTML=`<thead><tr><th>#</th><th>Unit (partly hidden)</th><th>Where</th>${e?'<th class="r">km</th>':''}<th>Why it is on the list</th><th class="r">Score</th></tr></thead><tbody>${L.map((u,i)=>`<tr><td><span class="rk" style="${i<5?'':'background:#8e8e93'}">${i+1}</span></td><td>${esc(u.name)}</td><td>${esc(u.area)}</td>${e?`<td class="r num">${u.km}</td>`:''}<td>${chipFor(u)}</td><td class="r num">${u.score}</td></tr>`).join('')||'<tr><td colspan="6">No Red or Orange units in range. Send the Noida Authority night patrol to check burning and road dust.</td></tr>'}</tbody>`;}
+ $('#in-tab').innerHTML=`<thead><tr><th>#</th><th>Unit (UPPCB register)</th><th>Where</th>${e?'<th class="r">km</th>':''}<th>Reasons to check</th><th class="r">Score</th></tr></thead><tbody>${L.map((u,i)=>`<tr><td><span class="rk" style="${i<5?'':'background:#8e8e93'}">${i+1}</span></td><td>${esc(u.name)}</td><td>${esc(u.area)}</td>${e?`<td class="r num">${u.km}</td>`:''}<td>${chipFor(u)}</td><td class="r num">${u.score}</td></tr>`).join('')||'<tr><td colspan="6">No Red or Orange units in range. Send the Noida Authority night patrol to check burning and road dust.</td></tr>'}</tbody>`;}
 evs.addEventListener('change',drawIn);drawers.inspect=[drawIn];new ResizeObserver(drawIn).observe($('#in-map'));
 
 // ---- camera

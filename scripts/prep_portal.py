@@ -1,4 +1,7 @@
-import json, math, base64, pandas as pd, numpy as np, cv2, glob
+import json, math, re, base64, pandas as pd, numpy as np, cv2, glob
+PERSON=re.compile(r'^(MR|MRS|MS|SHRI|SMT|DR)\.?\s',re.I)
+def shown(n):
+    n=n.strip(); return 'Individual consent holder' if PERSON.match(n) else n
 B=json.load(open('data/drishti_bundle.json')); G=json.load(open('v2/noida_geo.json'))
 U=pd.read_csv('v2/units_risk.csv'); E=pd.read_csv('v2/hotspot_events.csv')
 h=pd.read_parquet('data/noida_hourly.parquet'); h['t']=pd.to_datetime(h.Timestamp)
@@ -24,14 +27,14 @@ for _,e in E.sort_values('start').iterrows():
         if calm: ok=d<=2.0
         else:
             diff=abs((bearing(la,lo,u.lat,u.lon)-wd+180)%360-180); ok=d<=6 and diff<=35
-        if ok: c.append(dict(name=u.short,cat=u['cat'],area=u.area.replace(', Noida',''),km=round(d,1),score=int(u.score),status=u.status,kind=u.kind,why=u.why,lat=u.lat,lon=u.lon))
+        if ok: c.append(dict(name=shown(u['name']),cat=u['cat'],area=u.area.replace(', Noida',''),km=round(d,1),score=int(u.score),status=u.status,kind=u.kind,why=u.why,lat=u.lat,lon=u.lon))
     c=sorted(c,key=lambda x:(-x['score'],x['km']))
     nb=seg.pivot_table(index='t',columns='station',values='PM2.5')
     events.append(dict(st=e.st,start=str(t0)[:16],hours=int(e.hours),peak=round(e.peak),nbr=round(e.med),ws=None if ws!=ws else round(ws,1),wd=None if wd is None else round(wd),calm=bool(calm),n=len(c),cand=c[:12],
                        trace={k:[None if pd.isna(v) else round(v) for v in nb[k].values] for k in nb.columns},times=[str(x)[11:16] for x in nb.index]))
 print(len(events),[(x['st'],x['start'],x['calm'],x['n']) for x in events])
 std=U[(U.kind!='non-industrial')].head(15)
-standing=[dict(name=u.short,cat=u['cat'],area=u.area.replace(', Noida',''),score=int(u.score),status=u.status,kind=u.kind,why=u.why,lat=u.lat,lon=u.lon) for _,u in std.iterrows()]
+standing=[dict(name=shown(u['name']),cat=u['cat'],area=u.area.replace(', Noida',''),score=int(u.score),status=u.status,kind=u.kind,why=u.why,lat=u.lat,lon=u.lon) for _,u in std.iterrows()]
 pts=[dict(lat=round(u.lat,4),lon=round(u.lon,4),cat=u['cat'],st=u.status) for _,u in U.iterrows()]
 reg=dict(total=871,expired=70,exp90=36,nocto=138)
 cam={}
@@ -41,6 +44,6 @@ for tag in ['stack','plant']:
         im=cv2.imread(f'/home/claude/cam/{tag}_{k:02d}.jpg'); im=cv2.resize(im,(640,360))
         ok,buf=cv2.imencode('.jpg',im,[cv2.IMWRITE_JPEG_QUALITY,70]); fr.append('data:image/jpeg;base64,'+base64.b64encode(buf).decode())
     cam[tag]=dict(frames=fr,read=[dict(t=r['t'],plume=r['plume'],area=round(r['area'],3),op=None if r['opacity']!=r['opacity'] else round(r['opacity'],2),rg=None if r['ringelmann']!=r['ringelmann'] else int(r['ringelmann'])) for r in R])
-B.update(geo=G,events=events,standing=standing,upts=pts,reg=reg,cam=cam)
+B.update(live=json.load(open('data/live_forecast.json')),geo=G,events=events,standing=standing,upts=pts,reg=reg,cam=cam)
 json.dump(B,open('v2/bundle2.json','w'),separators=(',',':'))
 import os; print('bundle MB',os.path.getsize('v2/bundle2.json')/1e6)
