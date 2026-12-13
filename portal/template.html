@@ -185,6 +185,7 @@ ol,ul{color:var(--ink2)}
  <div class="card" id="fc-live"></div>
  <div class="head" style="margin-top:28px"><div><h1 style="font-size:26px">How the forecast did this winter</h1><p>Each day the tool forecast the next day's air. Here is what it said against what happened. It learned from 2019 to 2023 only.</p></div>
   <div class="ctl"><select id="fc-st" aria-label="Station"></select><div class="seg" id="fc-win" role="group" aria-label="Period"><button data-w="w26">This winter</button><button data-w="w25">Last winter</button><button data-w="all">2024 to now</button></div></div></div>
+ <p class="note" style="margin:0 0 8px">These four numbers and the table cover all 4 long-running stations, January 2024 to 12 December 2026: days the tool never saw while learning. The best-case figures assume a good weather forecast.</p>
  <div class="stats" id="fc-stats"></div>
  <div class="row">
   <div class="card"><h2>Measured vs forecast, 1 day ahead</h2><p class="sub" id="fc-sub"></p><div class="fig" id="fc-fig" style="height:390px"><svg></svg></div>
@@ -192,7 +193,7 @@ ol,ul{color:var(--ink2)}
   <div class="card"><h2>Against the simple rule</h2><p class="sub">All 4 stations, test period</p>
    <div class="seg" id="fc-h" role="group" aria-label="Horizon" style="margin-bottom:12px"><button data-h="H1">1 day</button><button data-h="H2">2 days</button></div>
    <div class="scroll"><table id="fc-tab"></table></div>
-   <p class="note">Episode start: a day that turns Very Poor after a day below 120. The weather row uses next-day measured weather as a stand-in for an IMD forecast, so it is an upper bound.</p></div>
+   <p class="note">First bad day: a day that turns Very Poor after a day below 120. The weather row uses next-day measured weather as a stand-in for an IMD forecast, so it is an upper bound.</p></div>
  </div>
  <div class="row">
   <div class="card"><h2>Severe-day alarm</h2><p class="sub">Chance that tomorrow averages above 250 µg/m³. Move the cut-off to see the trade-off on 2024–26 test days</p>
@@ -224,7 +225,7 @@ ol,ul{color:var(--ink2)}
 <!-- ALERTS -->
 <section class="view" id="v-alerts">
  <div class="head" style="margin-top:28px"><div><h1 style="font-size:26px">This winter, day by day</h1><p>28 October to 12 December 2026, including the Severe spell of 2 to 14 November. Real readings and the alerts the tool would have sent each evening. Move the slider to step through the days.</p></div></div>
- <div class="card"><h2>Worst station daily average</h2><p class="sub">Red bars are Severe days. Blue dots mark a Severe alert issued the evening before</p><div class="fig" id="tl" style="height:160px"><svg></svg></div><input id="day" type="range" min="0" step="1" aria-label="Day"></div>
+ <div class="card"><h2>Worst station daily average</h2><p class="sub">Red bars are Severe days. A blue dot above a bar means a Severe alert was sent the evening before that day. Click a bar or drag the slider</p><div class="fig" id="tl" style="height:160px"><svg></svg></div><input id="day" type="range" min="0" step="1" aria-label="Day"></div>
  <div class="row" style="margin-top:16px"><div id="cards"></div>
   <div class="card"><h2>Routing</h2><p class="sub">Drishti raises and routes. Enforcement stays with the department</p><div class="scroll"><table>
    <thead><tr><th>Alert</th><th>Goes to</th><th class="r">Within</th></tr></thead><tbody>
@@ -282,7 +283,7 @@ const segSet=(el,attr,val)=>el.querySelectorAll('button').forEach(b=>b.setAttrib
 const fst=$('#fc-st');fst.innerHTML=core.map(s=>`<option value="${s}">${nm(s)}</option>`).join('');fst.value='Sector-116';
 let win='w26',hz='H1';
 const stat=(l,v,c)=>`<div class="card stat"><div class="l">${l}</div><div class="v">${String(v).replace(/ (µg\/m³)$/,'<small>$1</small>').replace(/%$/,'<small>%</small>')}</div><div class="c">${c}</div></div>`;
-$('#fc-stats').innerHTML=stat('Episode starts caught, 2 days ahead',pct(m.H2.ai_wx.onset),`simple rule: 0% · ${m.H2.onsets} starts`)+stat('Episode starts caught, 1 day ahead',pct(m.H1.ai_wx.onset),`station data only: ${pct(m.H1.ai.onset)}`)+stat('Average error, 1 day ahead',m.H1.ai_wx.mae+' µg/m³',`simple rule: ${m.H1.persist.mae}`)+stat('Range held the true value',pct(m.band80.H1),'target 80%');
+$('#fc-stats').innerHTML=stat('First bad day of a smog spell, warned 2 days ahead',pct(m.H2.ai_wx.onset),`simple rule: 0% · ${m.H2.onsets} such days`)+stat('First bad day of a smog spell, warned 1 day ahead',pct(m.H1.ai_wx.onset),`station data only: ${pct(m.H1.ai.onset)}`)+stat('Average error, 1 day ahead',m.H1.ai_wx.mae+' µg/m³',`simple rule: ${m.H1.persist.mae}`)+stat('Range held the true value',pct(m.band80.H1),'target 80%');
 function drawFc(){
  const s=$('#fc-fig svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
  const S=D.series[fst.value];let i0=0,i1=S.dates.length;const rng={w26:['2026-10-01','2027-02-28'],w25:['2025-10-01','2026-02-28']}[win];
@@ -303,7 +304,7 @@ function drawFc(){
  segs(idx,S.wx,x,y).forEach(sg=>o+=`<path d="${smooth(sg)}" fill="none" stroke="#007aff" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`);
  s.innerHTML=o;}
 function drawTab(){const M=m[hz],r=(k,l)=>`<tr><td>${l}</td><td class="r num">${M[k].mae}</td><td class="r num">${pct(M[k].hit)}</td><td class="r num">${pct(M[k].fa)}</td><td class="r num" style="color:${k==='ai_wx'?'var(--acc)':'inherit'}">${pct(M[k].onset)}</td></tr>`;
- $('#fc-tab').innerHTML=`<thead><tr><th>Method</th><th class="r">Error</th><th class="r">Very Poor caught</th><th class="r">False</th><th class="r">Starts caught</th></tr></thead><tbody>${r('persist','Simple rule: tomorrow = today')}${r('ai','Model, station data')}${r('ai_wx','Model + weather')}</tbody>`;}
+ $('#fc-tab').innerHTML=`<thead><tr><th>Method</th><th class="r">Error</th><th class="r">Very Poor caught</th><th class="r">False</th><th class="r">First bad days warned</th></tr></thead><tbody>${r('persist','Simple rule: tomorrow = today')}${r('ai','Model, station data')}${r('ai_wx','Model + weather')}</tbody>`;}
 function drawSev(){const P=D.prob250,c=+$('#cut').value,hyb=$('#hyb').checked;$('#cutv').textContent=Math.round(c*100)+'%';const ce=$('#cut');ce.style.setProperty('--p',((c-ce.min)/(ce.max-ce.min)*100)+'%');
  let tp=0,fp=0,ev=0,ptp=0,pfp=0;P.p.forEach((p,i)=>{const a=p>=c||(hyb&&P.prev[i]);const yv=P.y[i];ev+=yv;if(a&&yv)tp++;if(a&&!yv)fp++;if(P.prev[i]&&yv)ptp++;if(P.prev[i]&&!yv)pfp++});
  $('#sev-k').innerHTML=stat('Severe days caught',pct(tp/ev),`simple rule: ${pct(ptp/ev)}`)+stat('Alerts that were false',pct(fp/Math.max(tp+fp,1)),`simple rule: ${pct(pfp/Math.max(ptp+pfp,1))}`)+stat('Alerts raised',tp+fp,`${ev} Severe station-days`);}
@@ -348,21 +349,24 @@ const RP=D.replay,days=RP.dates,dayEl=$('#day');dayEl.max=days.length-1;dayEl.va
 const cmax=days.map((d,i)=>Math.max(...core.map(s=>RP.daily[s]?.[i]??0)));
 function drawTl(){const s=$('#tl svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const i=+dayEl.value;const ml=36,mr=4,mt=14,mb=20,pw=W-ml-mr,ph=H-mt-mb,ym=400,bw=pw/days.length;let o='';
  [120,250].forEach(v=>{const y=mt+ph*(1-v/ym);o+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="${v==250?'var(--c6)':'var(--c5)'}" stroke-dasharray="2 3"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${v}</text>`});
+ dayEl.style.width=((days.length-1)*bw+28)+'px';dayEl.style.marginLeft=(ml+bw/2-14)+'px';dayEl.style.display='block';
  days.forEach((d,k)=>{const v=cmax[k],y=mt+ph*(1-Math.min(v,ym)/ym);const sel=k===i;const bwid=Math.max(4,Math.min(14,bw-6));o+=`<rect x="${(ml+k*bw+(bw-bwid)/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bwid.toFixed(1)}" height="${(mt+ph-y).toFixed(1)}" rx="${bwid/2}" fill="${sel?'#007aff':v>250?'#ff3b30':'#d1d1d6'}" fill-opacity="${sel?1:v>250?.75:1}"/>`;
   if(RP.events.some(e=>e.type==='forecast'&&e.for_date===d))o+=`<circle cx="${ml+k*bw+bw/2}" cy="${mt-6}" r="3" fill="#007aff"/>`;
   if(k%(W<520?6:3)===0)o+=`<text x="${ml+k*bw+bw/2}" y="${H-4}" text-anchor="middle">${+d.slice(8)}</text>`});s.innerHTML=o;}
 function drawCards(){const i=+dayEl.value,d=days[i],nx=days[i+1];const fc=RP.events.filter(e=>e.type==='forecast'&&e.for_date===nx),hs=RP.events.filter(e=>e.type==='hotspot'&&e.start.slice(0,10)===d);
  let o=`<div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center"><h2 style="margin:0;font-size:17px">${new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</h2><span class="pill">${scale(cmax[i])} worst station <span class="num" style="color:var(--ink)">${cmax[i]} µg/m³</span> ${cat(cmax[i])[0]}</span></div>`;
- fc.forEach(e=>{const ok=e.outcome==='Severe confirmed';o+=`<div class="card" style="margin-bottom:16px"><span class="tag" style="background:rgba(0,122,255,.12);color:#007aff">Forecast alert</span> <span class="note">issued ${esc(e.issued)}</span><h2 style="margin:10px 0 6px;font-size:17px">Severe air likely on ${new Date(e.for_date+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</h2>
-  <p style="margin:0 0 8px;color:var(--ink2)">Chance of a Severe day <span class="num" style="color:var(--ink)">${e.reason==='model'?pct(e.prob):'already Severe today'}</span>. Sent to DM Gautam Buddh Nagar for GRAP steps, Noida Authority for sprinkling and a C&amp;D pause, Traffic Police, and the public channel.</p>
-  <p class="note" style="margin:0">Outcome: <span style="color:${ok?'var(--neg)':'var(--pos)'}">${ok?'Severe confirmed':'stayed below Severe'}</span>, worst station <span class="num">${e.actual_max} µg/m³</span></p></div>`});
- hs.forEach(e=>{o+=`<div class="card" style="margin-bottom:16px"><span class="tag" style="background:rgba(255,59,48,.12);color:#ff3b30">Hotspot</span> <span class="note">${esc(e.start.slice(11,16))}, ${e.hours} hours</span><h2 style="margin:10px 0 6px;font-size:17px">${nm(e.station)} at <span class="num">${e.peak}</span> µg/m³, city average <span class="num">${e.city}</span></h2>
-  <p style="margin:0 0 8px;color:var(--ink2)">Wind ${esc(e.wind)}, so the source is likely within 2 km. Nearby: ${e.near_red} Red and ${e.near_orange} Orange units in ${esc(Object.keys(e.near_areas).join(', '))}.</p>
+ fc.forEach(e=>{const ok=e.outcome==='Severe confirmed';o+=`<div class="card" style="margin-bottom:16px"><span class="tag" style="background:rgba(0,122,255,.12);color:#007aff">Forecast alert</span> <span class="note">sent ${new Date(e.issued.slice(0,10)+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}, 5 pm</span><h2 style="margin:10px 0 6px;font-size:17px">Severe air likely on ${new Date(e.for_date+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</h2>
+  <p style="margin:0 0 6px;color:var(--ink2)"><b style="color:var(--ink)">Why sent:</b> ${e.reason==='model'?`the forecast gave a ${pct(e.prob)} chance of a Severe day.`:`today is already Severe, so the alert stays on for tomorrow (the forecast alone gave ${pct(e.prob)}).`}</p>
+  <p style="margin:0 0 8px;color:var(--ink2)"><b style="color:var(--ink)">Sent to:</b> DM Gautam Buddh Nagar for GRAP steps, Noida Authority for sprinkling and a C&amp;D pause, Traffic Police, and the public channel.</p>
+  <p style="margin:0;padding:8px 12px;border-radius:8px;background:var(--fill2);font-size:14px">${ok?`<b>✓ Alert was right.</b> Severe came: worst station ${e.actual_max} µg/m³.`:`<b>False alarm.</b> Stayed below Severe: worst station ${e.actual_max} µg/m³${e.actual_max>120?' (still Very Poor)':''}.`}</p></div>`});
+ hs.forEach(e=>{o+=`<div class="card" style="margin-bottom:16px"><span class="tag" style="background:rgba(255,59,48,.12);color:#ff3b30">Hotspot</span> <span class="note">${esc(e.start.slice(11,16))}, ${e.hours} hours</span><h2 style="margin:10px 0 6px;font-size:17px">${nm(e.station)} peaked at <span class="num">${e.peak}</span> µg/m³, other stations about <span class="num">${e.city}</span></h2>
+  <p style="margin:0 0 8px;color:var(--ink2)">Wind ${esc(e.wind)}, so the source is likely within 2 km. Nearby: ${e.near_red} Red and ${e.near_orange} Orange units, mainly in ${esc(Object.keys(e.near_areas).map(a=>a.replace(', Noida','')).join(', '))}.</p>
   <ol style="margin:0;padding-left:18px;font-size:14px;color:var(--ink2)"><li>Noida Authority patrol checks open burning and uncovered C&amp;D material</li><li>Dust Portal camera snapshot of sites within 2 km, reviewed by the officer <span class="note">(simulated)</span></li><li>UPPCB RO adds nearby Red and Orange units to tomorrow's inspections</li><li>Closed with a geotagged photo and a note</li></ol></div>`});
  if(!nx&&D.live){const LV2=D.live,dd=LV2.days[0],fm=new Date(dd+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});const best=core.map(s=>[s,LV2.stations[s]?.[dd]]).filter(x=>x[1]).sort((a,b)=>b[1].pred-a[1].pred)[0];
   if(best){const [s,F]=best,sev=F.p_severe>=0.2,vp=F.p_vpoor>=0.5;o+=`<div class="card" style="margin-bottom:16px"><span class="tag" style="background:rgba(0,122,255,.12);color:#007aff">Tonight's forecast</span> <span class="note">made from readings up to ${new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}, 11 pm</span><h2 style="margin:10px 0 6px;font-size:17px">${fm}: worst station ${nm(s)}, about <span class="num">${F.pred}</span> µg/m³, ${cat(F.pred)[0]}</h2>
   <p style="margin:0;color:var(--ink2)">${sev?'Severe alert sent to the DM for GRAP steps.':vp?'Very Poor likely. Noida Authority asked to step up sprinkling and dust checks.':'No alert needed. Routine checks continue.'} Chance of a Severe day: ${pct(F.p_severe)}.</p></div>`;}}
  if(!fc.length&&!hs.length&&nx)o+=`<div class="card note">No alerts for this day</div>`;$('#cards').innerHTML=o;}
+$('#tl svg').addEventListener('click',ev=>{const s=$('#tl svg'),r=s.getBoundingClientRect(),bw=(r.width-40)/days.length,k=Math.max(0,Math.min(days.length-1,Math.floor((ev.clientX-r.left-36)/bw)));dayEl.value=k;dayEl.dispatchEvent(new Event('input'))});$('#tl svg').style.cursor='pointer';
 dayEl.addEventListener('input',()=>{dayEl.style.setProperty('--p',(dayEl.value/dayEl.max*100)+'%');drawTl();drawCards()});dayEl.style.setProperty('--p',(dayEl.value/(days.length-1)*100)+'%');drawers.alerts=[drawTl,drawCards];const roT=new ResizeObserver(drawTl);roT.observe($('#tl'));
 
 // ---- quality

@@ -10,18 +10,20 @@ w=w.join(cm,on='Timestamp').join(cw[['ws','wd']],on='Timestamp')
 labels=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW']
 up=json.load(open('data/upwind.json'))
 events=[]
-# hotspot alerts: station > city*1.35 and > city+50 for >=3 consecutive hours
-for st,g in w.groupby('station'):
-    g=g.set_index('Timestamp').sort_index()
-    cond=(g['PM2.5']>g.city*1.35)&(g['PM2.5']>g.city+50)
+# hotspot alerts: same rule as the inspection list. A station reads >80 above and >1.6x the median of the
+# other stations for 3+ hours, with at least 3 other stations reporting. Sector 62 is left out (known sensor fault).
+ha=pd.read_parquet('data/noida_hourly.parquet'); ha=ha[(ha.Timestamp>=A)&(ha.Timestamp<B)&(ha.station!='Sector-62')].copy()
+ha.loc[(ha['PM2.5']<=0)|(ha['PM2.5']>1000),'PM2.5']=np.nan
+P_=ha.pivot_table(index='Timestamp',columns='station',values='PM2.5')
+for st in P_.columns:
+    oth=P_.drop(columns=st); med=oth.median(axis=1); n=oth.notna().sum(axis=1)
+    cond=((P_[st]-med)>80)&((P_[st]/med)>1.6)&(n>=3)
     run=(cond!=cond.shift()).cumsum()
-    for _,blk in g[cond].groupby(run[cond]):
+    for _,blk in cond[cond].groupby(run[cond]):
         if len(blk)<3: continue
-        wd=blk.wd.mean(); sec=labels[int(((wd+11.25)%360)//22.5)]
-        hint=[x for x in up['upwind'].get(st,[]) if abs(((x['deg']-wd)+180)%360-180)<=35]
-        src=hint[0] if hint else None
-        events.append(dict(type='hotspot',station=st,start=str(blk.index.min()),hours=len(blk),peak=round(float(blk['PM2.5'].max())),city=round(float(blk.city.mean())),
-            wind=f"{sec} {blk.ws.mean():.1f} m/s",upwind=(list(src['areas'].keys())[:3] if src else []),red_upwind=(src['red'] if src else 0)))
+        idx=blk.index; wd=float(cw.loc[idx,'wd'].mean()); ws=float(cw.loc[idx,'ws'].mean()); sec=labels[int(((wd+11.25)%360)//22.5)]
+        events.append(dict(type='hotspot',station=st,start=str(idx.min()),hours=len(idx),peak=round(float(P_.loc[idx,st].max())),city=round(float(med.loc[idx].mean())),
+            wind=f"{sec} {ws:.1f} m/s",upwind=[],red_upwind=0))
 # forecast alerts from severe classifier (1 day ahead), city level
 s=pd.read_parquet('data/sev250_H1.parquet'); s=s[(s.date>=A)&(s.date<B)]
 cut=float(s.cut_ai_wx.iloc[0])
