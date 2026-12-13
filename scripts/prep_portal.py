@@ -48,3 +48,17 @@ for tag in ['stack','plant']:
 B.update(live=json.load(open('data/live_forecast.json')),geo=G,events=events,standing=standing,upts=pts,reg=reg,cam=cam)
 json.dump(B,open('v2/bundle2.json','w'),separators=(',',':'))
 import os; print('bundle MB',os.path.getsize('v2/bundle2.json')/1e6)
+
+# ---- "Today" page data: evening readings and wind for the latest day and for the replay day (7 Nov 2026)
+def evening(day):
+    t0=pd.Timestamp(day)+pd.Timedelta(hours=17); t1=pd.Timestamp(day)+pd.Timedelta(hours=24)
+    s=h[(h.t>=t0)&(h.t<t1)]
+    pm={k:(None if pd.isna(v) else round(float(v))) for k,v in s.groupby('station')['PM2.5'].mean().items()}
+    w=s[s.station.isin(['Sector-1','Sector-116','Sector-125'])].dropna(subset=['WS','WD'])
+    ws=float(w.WS.mean()) if len(w) else None; wd=circmean(w.WD.values,w.WS.values+0.01) if len(w) else None
+    return dict(pm=pm,ws=None if ws is None else round(ws,1),wd=None if wd is None else round(wd))
+last=str(h.t.max().date())
+B2=json.load(open('v2/bundle2.json'))
+B2['today']=dict(last=last,ev_last=evening(last),ev_replay=evening('2026-11-07'))
+json.dump(B2,open('v2/bundle2.json','w'),separators=(',',':'))
+print('today',B2['today'])
