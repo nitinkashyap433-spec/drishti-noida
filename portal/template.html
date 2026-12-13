@@ -135,10 +135,11 @@ ol,ul{color:var(--ink2)}
 <!-- TODAY -->
 <section class="view" id="v-today">
  <div class="head"><div><h1 id="td-h1">Today</h1><p id="td-sub"></p></div><div class="ctl"><button id="td-btn" style="height:34px;padding:0 16px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;cursor:pointer"></button></div></div>
- <div class="explain"><div><b>What this screen tells you</b>Everything an officer needs on one page: how the air will be, where it is bad now, which way it is coming from, and who must act.</div><div><b>How to read it</b>Each tile opens its detailed screen. The map shows every station's evening reading. The list below gives each action an owner and a deadline.</div></div>
+ <div class="explain"><div><b>What this screen tells you</b>Everything an officer needs on one page: how the air will be, where it is bad now, which way it is coming from, and who must act.</div><div><b>How to read it</b>Each tile opens its detailed screen. On the map, tap a station to see its reading and forecast. All numbers are PM2.5 in µg/m³, not AQI. The list below gives each action an owner and a deadline.</div></div>
  <div class="stats" id="td-stats"></div>
  <div class="row" style="margin-top:16px">
   <div class="card"><h2 id="td-maph">Noida this evening</h2><p class="sub" id="td-mapsub"></p><div class="fig" id="td-map" style="height:420px"><svg></svg></div>
+   <div id="td-info" style="margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--bg2,#f5f5f7);font-size:14px;line-height:1.5"></div>
    <div class="leg" id="td-leg"></div></div>
   <div class="card"><h2>Actions</h2><p class="sub">Each action has one owner and a deadline</p><div class="scroll"><table id="td-act"></table></div><p class="note" id="td-out" style="margin-top:10px"></p></div>
  </div>
@@ -482,8 +483,8 @@ function drawToday(){const LV=D.live,rp=tdMode==='replay';let tiles='',acts=[],o
   $('#td-h1').textContent='Today: '+fD(d0,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('#td-sub').textContent='Based on CPCB readings up to '+fD(TD.last)+', 11 pm, from all 8 Noida stations.';
   $('#td-btn').textContent='Replay a bad day: Sat 7 Nov 2026';
-  tiles=tile('Forecast, '+fD(d0),`${w0[1].pred} ${cat(w0[1].pred)[0]}`,`worst: ${nm(w0[0])} · ${a0?'alert needed':'no alert needed'}`,"location.hash='#forecast'",cat(w0[1].pred)[1])
-   +tile('Forecast, '+fD(d1),a1?'Very Poor likely':cat(w1[1].pred)[0],`${nm(w1[0])}: ${pct(w1[1].p_vpoor)} chance of Very Poor`,"location.hash='#forecast'",a1?'var(--c5)':'')
+  tiles=tile('Forecast, '+fD(d0),`${w0[1].pred}<small style="font-size:14px;font-weight:500;color:var(--ink2)"> µg/m³ · ${cat(w0[1].pred)[0]}</small>`,`Average PM2.5 over the day, worst station: ${nm(w0[0])}. This is not the AQI. ${a0?'Alert needed.':'No alert needed.'}`,"location.hash='#forecast'",cat(w0[1].pred)[1])
+   +tile('Forecast, '+fD(d1),a1?'Very Poor likely':cat(w1[1].pred)[0],`${nm(w1[0])}: ${pct(w1[1].p_vpoor)} chance the day's average PM2.5 goes above 120 µg/m³`,"location.hash='#forecast'",a1?'var(--c5)':'')
    +tile('Hotspots on '+fD(TD.last),todayHs.length?todayHs.length:'None',todayHs.length?`at ${nm(todayHs[0][0].st)}`:`latest: ${nm(lastE.st)}, ${fD(lastE.start.slice(0,10),{day:'numeric',month:'short'})}`,`goEv(${todayHs.length?todayHs[0][1]:lastI})`)
    +tile('Wind, '+fD(TD.last)+' evening',ev.ws<0.8?'Calm':compass(ev.wd),ev.ws<0.8?'smoke and dust stay close to where they start':`light, ${ev.ws} m/s`,"location.hash='#sources'");
   if(a1)acts.push([`Plan extra road sprinkling and dust checks for ${fD(d1)}`,'Noida Authority',`by 6 pm, ${fD(d0)}`,"location.hash='#forecast'"]);
@@ -508,15 +509,27 @@ function drawToday(){const LV=D.live,rp=tdMode==='replay';let tiles='',acts=[],o
  $('#td-act').innerHTML=`<thead><tr><th>Action</th><th>Owner</th><th class="r">By</th></tr></thead><tbody>${acts.map(a=>`<tr style="cursor:pointer" onclick="${a[3]}"><td>${a[0]}</td><td style="color:var(--ink2)">${a[1]}</td><td class="r">${a[2]}</td></tr>`).join('')}</tbody>`;$('#td-out').textContent=out;
  $('#td-maph').textContent=rp?'Noida on the evening of 7 Nov':'Noida on the evening of '+fD(TD.last);
  $('#td-mapsub').textContent='Average fine dust (PM2.5), 5 pm to midnight, µg/m³'+(ev.ws>=0.8?'. Arrow: where the wind came from':'. Wind was calm');
+ tdInfo(tdSel&&ev.pm[tdSel]!==undefined?tdSel:null,ev,rp,hs,cand);
  const s=$('#td-map svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const P=projN(W,H);let o=outlineSvg(P);
  if(hs){const st=D.stations[hs.st],[sx,sy]=P(st.lat,st.lon),R=Math.abs(P(st.lat+2/111,st.lon)[1]-sy);o+=`<circle cx="${sx}" cy="${sy}" r="${R}" fill="rgba(255,149,0,.12)" stroke="#ff9500" stroke-dasharray="4 4"/>`;
-  cand.slice(0,5).forEach((u,i)=>{const [x,y]=P(u.lat,u.lon);o+=`<circle cx="${x}" cy="${y}" r="8" fill="#ff3b30" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:700">${i+1}</text>`})}
+  cand.slice(0,5).forEach((u,i)=>{const [x,y]=P(u.lat,u.lon);o+=`<circle style="cursor:pointer" onclick="tdUnit(${i})" cx="${x}" cy="${y}" r="8" fill="#ff3b30" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:700">${i+1}</text>`})}
  if(ev.ws>=0.8&&ev.wd!=null){const a=(ev.wd-90)*Math.PI/180,cx=W*0.82,cy=H*0.18,L=40;o+=`<line x1="${cx+L*Math.cos(a)}" y1="${cy+L*Math.sin(a)}" x2="${cx}" y2="${cy}" stroke="#007aff" stroke-width="3" marker-end="url(#ah2)"/><text x="${cx}" y="${cy+26}" text-anchor="middle">wind from ${compass(ev.wd)}</text>`}
  Object.entries(D.stations).forEach(([n,st])=>{const v=ev.pm[n];const [x,y]=P(st.lat,st.lon);const col=v==null?'#c7c7cc':cat(v)[1];const big=hs&&n===hs.st;
-  o+=`<circle cx="${x}" cy="${y}" r="${big?13:11}" fill="${col}" stroke="${big?'#ff9500':'#fff'}" stroke-width="${big?3:2}"/><text x="${x+16}" y="${y-2}" style="fill:var(--ink);font-weight:600">${n.replace('Sector-','S')}</text><text x="${x+16}" y="${y+12}">${v??'no data'}</text>`});
+  const sel=n===tdSel;o+=`<circle style="cursor:pointer" onclick="tdPick('${n}')" cx="${x}" cy="${y}" r="${big||sel?14:11}" fill="${col}" stroke="${sel?'#007aff':big?'#ff9500':'#fff'}" stroke-width="${big||sel?3:2}"><title>${nm(n)}: ${v??'no data'}</title></circle><text x="${x+16}" y="${y-2}" style="fill:var(--ink);font-weight:600">${n.replace('Sector-','S')}</text><text x="${x+16}" y="${y+12}">${v??'no data'}</text>`});
  s.innerHTML='<defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#007aff"/></marker></defs>'+o;
  $('#td-leg').innerHTML=CATS.map(c=>`<span><i style="background:${c[2]};border-radius:50%"></i>${c[1]}</span>`).join('')+(hs?'<span><i style="background:#ff3b30;border-radius:50%"></i>Units to check</span>':'');}
-$('#td-btn').addEventListener('click',()=>{tdMode=tdMode==='today'?'replay':'today';drawToday()});
+let tdSel=null;
+function tdPick(n){tdSel=tdSel===n?null:n;drawToday()}
+function tdUnit(i){const hi=EV.findIndex(e=>e.st==='Sector-116'&&e.start.startsWith('2026-11-07'));goEv(hi)}
+function tdInfo(n,ev,rp,hs,cand){const el=$('#td-info');
+ if(!n){el.innerHTML=`<span style="color:var(--ink2)">Tap any station on the map to see its reading${rp?'':' and its forecast'}.${hs?' Tap a red numbered dot to open the inspection list for those units.':''}</span>`;return}
+ const v=ev.pm[n];let h=`<b>${nm(n)}</b>: average PM2.5 ${rp?'on the evening of 7 Nov':'on the evening of '+fD(TD.last)} was <b>${v??'not reported'}</b>${v!=null?` µg/m³ (${cat(v)[0]})`:''}.`;
+ if(!rp){const f=D.live.stations[n];
+  if(f)h+=`<br>Forecast for the day's average PM2.5: `+D.live.days.map(d=>`<b>${fD(d)}</b> ${f[d].pred} µg/m³ (likely ${f[d].lo} to ${f[d].hi})`).join(' · ')+`. <a href="#forecast" style="color:var(--acc)">Open forecast ›</a>`;
+  else h+=`<br>No forecast yet: this station started recently and has too little history to train on.`;}
+ else if(hs&&n===hs.st)h+=`<br>This was the hotspot. ${hs.n} units within 2 km are on the check list. <a href="javascript:tdUnit(0)" style="color:var(--acc)">Open inspection list ›</a>`;
+ el.innerHTML=h+` <a href="javascript:tdPick('${n}')" style="color:var(--mut);float:right">Close</a>`}
+$('#td-btn').addEventListener('click',()=>{tdMode=tdMode==='today'?'replay':'today';tdSel=null;drawToday()});
 drawers.today=[drawToday];new ResizeObserver(drawToday).observe($('#td-map'));
 
 if(!location.hash)history.replaceState(null,'','#today');show();
