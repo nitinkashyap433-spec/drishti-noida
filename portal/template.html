@@ -143,7 +143,7 @@ ol,ul{color:var(--ink2)}
   <div class="card"><h2>Readings around the hotspot</h2><p class="sub">PM2.5 µg/m³ each hour: the hotspot station against the middle of the other stations</p><div class="fig" id="in-tr" style="height:180px"><svg></svg></div>
    <h2 style="margin-top:18px">What happens next</h2><div class="flow" id="in-flow"></div></div>
  </div>
- <div class="card" style="margin-top:16px"><h2>Ranked list for the inspector</h2><p class="sub">Names as listed in the UPPCB public consent register. Score = category + consent status + position against the wind + type of unit. In UPPCB's version each row also shows the unit's stack monitor reading and camera.</p><div class="scroll"><table id="in-tab"></table></div>
+ <div class="card" style="margin-top:16px"><h2>Ranked list for the inspector</h2><p class="sub">Names as listed in the UPPCB public consent register. Score = category + consent status + distance from the hotspot (closer scores higher) + position against the wind + type of unit. In UPPCB's version each row also shows the unit's stack monitor reading and camera.</p><div class="scroll"><table id="in-tab"></table></div>
   <p class="note">Consent status is read from the public register. A unit shown as expired may have renewed through another route, so the officer checks before acting.</p></div>
 </section>
 
@@ -410,7 +410,7 @@ function projN(W,H){const la0=28.395,la1=28.645,lo0=77.285,lo1=77.515,k=Math.cos
 const chipFor=u=>{let c=`<span class="chip ${u.cat==='RED'?'r':'o'}">${u.cat==='RED'?'Red':'Orange'}</span>`;if(u.status==='Consent expired')c+='<span class="chip r">Consent expired</span>';else if(u.status==='Expires within 90 days')c+='<span class="chip o">Consent expiring</span>';else if(u.status==='No consent to operate on record')c+='<span class="chip o">No consent to operate on record</span>';if(u.kind==='construction')c+='<span class="chip b">Construction</span>';if(u.kind==='non-industrial')c+='<span class="chip">Office or service</span>';return c};
 function drawIn(){const v=evs.value,std=v==='std',e=std?null:EV[+v],L=std?D.standing:e.cand;
  $('#in-stats').innerHTML=std?stat('Red and Orange units',rg.total,'Noida office, consent register')+stat('Consent expired',rg.expired,'in the public register')+stat('Expires in 90 days',rg.exp90,'renewal reminder')+stat('No consent to operate',rg.nocto,'on record')
-  :stat('Hotspot reading',e.peak+' µg/m³',`other stations: about ${e.nbr}`)+stat('Lasted',e.hours+' hours','3 hours sets off an alert')+stat('Wind',e.calm?'Calm':(e.ws+' m/s'),e.calm?'source is close by: search 2 km':'search upwind, 6 km')+stat('Units to check',e.n,'Red and Orange, ranked below');
+  :stat('Peak fine dust (PM2.5)',e.peak+' µg/m³',`highest single hour, not AQI · other stations: about ${e.nbr}`)+stat('Lasted',e.hours+' hours','3 hours sets off an alert')+stat('Wind',e.calm?'Calm':(e.ws+' m/s'),e.calm?'source is close by: search 2 km':'search upwind, 6 km')+stat('Units to check',e.n,'Red and Orange, ranked below');
  $('#in-h2').textContent=std?'All Red and Orange units':'Hotspot at '+nm(e.st);
  $('#in-sub').textContent=std?'Without a live hotspot the list ranks by category and consent status alone':(e.calm?'Calm wind, so the source is likely within 2 km of the station':'Wind from '+e.wd+'°, so the list looks upwind');
  const s=$('#in-map svg'),W=s.clientWidth,H=s.clientHeight;if(W){const P=projN(W,H);let o=outlineSvg(P);

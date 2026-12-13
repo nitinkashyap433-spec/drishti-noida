@@ -27,7 +27,8 @@ for _,e in E.sort_values('start').iterrows():
         if calm: ok=d<=2.0
         else:
             diff=abs((bearing(la,lo,u.lat,u.lon)-wd+180)%360-180); ok=d<=6 and diff<=35
-        if ok: c.append(dict(name=shown(u['name']),cat=u['cat'],area=u.area.replace(', Noida',''),km=round(d,1),score=int(u.score),status=u.status,kind=u.kind,why=u.why,lat=u.lat,lon=u.lon))
+        dp=3 if d<=1 else 2 if d<=2 else 1 if d<=4 else 0
+        if ok: c.append(dict(name=shown(u['name']),cat=u['cat'],area=u.area.replace(', Noida',''),km=round(d,1),score=int(u.score)+dp,status=u.status,kind=u.kind,why=u.why,lat=u.lat,lon=u.lon))
     c=sorted(c,key=lambda x:(-x['score'],x['km']))
     nb=seg.pivot_table(index='t',columns='station',values='PM2.5')
     events.append(dict(st=e.st,start=str(t0)[:16],hours=int(e.hours),peak=round(e.peak),nbr=round(e.med),ws=None if ws!=ws else round(ws,1),wd=None if wd is None else round(wd),calm=bool(calm),n=len(c),cand=c[:12],
